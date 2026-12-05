@@ -1,15 +1,15 @@
+
 const fs = require('fs');
 const path = require('path');
 const Sequelize = require('sequelize');
 const basename = path.basename(__filename);
 const config = require('../config/config');
 
-const db = {};
+const db: Record<string, any> = {};
 
-// Choose config based on NODE_ENV
-let dbConfig = config.development;
-if (process.env.NODE_ENV === 'production') dbConfig = config.production;
-else if (process.env.NODE_ENV === 'test') dbConfig = config.test;
+// Select database configuration
+const environment = process.env.NODE_ENV || 'development';
+const dbConfig = config[environment] || config.development;
 
 // Initialize Sequelize
 const sequelize = new Sequelize({
@@ -18,48 +18,45 @@ const sequelize = new Sequelize({
   logging: dbConfig.logging,
 });
 
-// Test DB connection
-const testDatabase = async () => {
-  try {
-    await sequelize.authenticate();
-    console.log('✅ Connection has been established successfully.');
-  } catch (error) {
-    console.error('❌ Unable to connect to the database:', error);
-  }
-};
-testDatabase();
+console.log('Database configuration:', {
+  environment,
+  dialect: sequelize.getDialect(),
+  storage: dbConfig.storage,
+});
 
-// Import models
-// fs.readdirSync(__dirname)
-//   .filter(file => file !== basename && file.endsWith('.js') && !file.endsWith('.test.js'))
-//   .forEach(file => {
-//     const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes);
-//     db[model.name] = model;
-//   });
-
-fs.readdirSync(__dirname)
-  .filter(file =>
+// Load model files
+const modelFiles = fs.readdirSync(__dirname)
+  .filter((file: string) =>
     file !== basename &&
-    (file.endsWith('.js') || file.endsWith('.ts')) &&
+    /\.(js|ts)$/.test(file) &&
     !file.endsWith('.d.ts') &&
     !file.endsWith('.test.js') &&
     !file.endsWith('.test.ts')
   )
-  .forEach(file => {
-    // Strip extension so require() works in BOTH dev (.ts via tsx) and prod (.js compiled)
-    const baseName = file.replace(/\.(js|ts)$/, '');
-    const model = require(path.join(__dirname, baseName))(sequelize, Sequelize.DataTypes);
-    db[model.name] = model;
+  // Prefer compiled JS when available, otherwise load TS.
+  .filter((file: string, _: number, files: string[]) => {
+    if (!file.endsWith('.ts')) return true;
+
+    const jsFile = file.replace(/\.ts$/, '.js');
+    return !files.includes(jsFile);
   });
 
-// Run associations if defined
-Object.keys(db).forEach(modelName => {
-  if (db[modelName].associate) db[modelName].associate(db);
+for (const file of modelFiles) {
+  const modelPath = path.join(__dirname, file);
+  const model = require(modelPath)(sequelize, Sequelize.DataTypes);
+
+  db[model.name] = model;
+}
+
+// Register associations
+Object.values(db).forEach((model: any) => {
+  if (typeof model.associate === 'function') {
+    model.associate(db);
+  }
 });
 
-// @ts-ignore
+// Export Sequelize instance and models
 db.sequelize = sequelize;
-// @ts-ignore
 db.Sequelize = Sequelize;
 
 module.exports = db;

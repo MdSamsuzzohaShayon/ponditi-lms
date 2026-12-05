@@ -8,7 +8,7 @@ import TeacherSearchContainer from '@/components/teacher-search/TeacherSearchCon
 import styles from '@/styles/TeacherSearch.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Find Your Teacher | Educamb',
+  title: 'Find Your Teacher | Ponditi',
   description: 'Search and find the perfect teacher for your learning needs',
 };
 

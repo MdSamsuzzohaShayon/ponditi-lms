@@ -1,3 +1,5 @@
+import { UserRoleEnum } from "./enums";
+
 // This is same as user
 export interface ICustomer {
   /**
@@ -16,7 +18,7 @@ export interface ICustomer {
   email?: string;
   district?: string;
   presentaddress?: string;
-  role?: string;
+  role?: UserRoleEnum;
 
   age?: number;
   gender: string;
@@ -53,4 +55,8 @@ export interface ICustomer {
   totalHours?: number;
 
   ref?: number;
+}
+
+export interface IUsersResponse {
+  users: ICustomer[];
 }

@@ -1,11 +1,11 @@
-I'll build a complete, type-safe admin dashboard that fits into your existing Next.js App Router project. Using your Educamb design tokens (green `#3EC878`, purple `#4A3D8F`, soft shadows, section badges) and Bootstrap 5 utilities for layout.
+I'll build a complete, type-safe admin dashboard that fits into your existing Next.js App Router project. Using your Ponditi design tokens (green `#3EC878`, purple `#4A3D8F`, soft shadows, section badges) and Bootstrap 5 utilities for layout.
 
 Let me create all files in parallel where possible.
 Now the main `ResourcePage` template — generic over `T`, with all the state management baked in:
-Now the comprehensive SCSS file following the Educamb design system:
+Now the comprehensive SCSS file following the Ponditi design system:
 Now the admin layout, redirect page, and the 4 resource pages:
 Let me verify the directory structure and run a TypeScript check:
-Built a fully type-safe admin dashboard that mirrors your Educamb homepage design language. The 4 tabs (Medium / Class Type / Subject / Users) live as separate routes under `/admin/*` with the default `/admin` redirecting to Class Type — all sharing one sticky topbar + tab navigation via Next.js layout.
+Built a fully type-safe admin dashboard that mirrors your Ponditi homepage design language. The 4 tabs (Medium / Class Type / Subject / Users) live as separate routes under `/admin/*` with the default `/admin` redirecting to Class Type — all sharing one sticky topbar + tab navigation via Next.js layout.
 
 **What you get:**
 - `ResourcePage<T>` generic template → each page is ~30 lines of config (badge, columns, fields, endpoint, response key)

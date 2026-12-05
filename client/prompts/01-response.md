@@ -1,7 +1,7 @@
 I'll analyze the design system from the provided code. Let me also try to find the actual styling files (SCSS) to extract the precise design tokens, since the visual design lives in `HomePage.module.scss`.
 No project files available locally — I'll extract the design system purely from the structural code provided. The user wants a **reusable design reference** that can be applied to future pages, so I'll be thorough and prescriptive.
 
-# Educamb Design System Reference
+# Ponditi Design System Reference
 
 ## 1. Visual Language & Aesthetic
 
@@ -71,7 +71,7 @@ No project files available locally — I'll extract the design system purely fro
 --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
 ```
 
-*(Educamb's hero heading uses a display sans — geometrical, modern. Inter for body.)*
+*(Ponditi's hero heading uses a display sans — geometrical, modern. Inter for body.)*
 
 ### Type Scale
 
@@ -103,7 +103,7 @@ No project files available locally — I'll extract the design system purely fro
 }
 ```
 
-Used on every major section header: **EXPLORE TOPICS**, **WHY EDUCAMB**, **EXPERT TEACHERS**, **STUDENT SUCCESS**, **LEARN & GROW**.
+Used on every major section header: **EXPLORE TOPICS**, **WHY Ponditi**, **EXPERT TEACHERS**, **STUDENT SUCCESS**, **LEARN & GROW**.
 
 ---
 
@@ -536,7 +536,7 @@ Components receive the styles object via props (`s={s}`) — enables sharing one
 
 ## 12. Page Composition Reference
 
-A typical Educamb page follows this vertical stack:
+A typical Ponditi page follows this vertical stack:
 
 ```
 1. [Hero Section]            ← Pattern B (split, with ambient orbs + decorations + floating cards)

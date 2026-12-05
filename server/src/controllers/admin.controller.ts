@@ -62,12 +62,11 @@ const addAdmin = async (req, res) => {
  */
 const loginAdmin = async (req, res, next) => {
   const errors = validationResult(req);
-  // console.log(errors);
+
   if (!errors.isEmpty()) {
     return res.status(406).json({ error: JSON.stringify(errors.array()) });
   }
 
-  // const { email, password } = req.body;
 
   try {
     let userExist = null;
@@ -93,13 +92,13 @@ const loginAdmin = async (req, res, next) => {
       email: userExist.dataValues.email,
       id: userExist.dataValues.id,
       role: userExist.dataValues.role,
+      name: undefined,
     };
     const token = jwt.sign(userDetailResponse, process.env.JWT_SECRET, {
       expiresIn: '90d',
     });
 
     res.cookie('token', token, cookieOptions);
-    // @ts-ignore
     userDetailResponse.name = userExist.dataValues.name;
     return res.status(200).json({ msg: 'Logged in successfully', user: userDetailResponse });
   } catch (err) {

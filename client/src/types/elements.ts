@@ -2,7 +2,7 @@
 //  TYPES
 // ─────────────────────────────────────────────
 
-import { JSX } from "react";
+import { JSX, ReactNode } from "react";
 import { IClassType } from "./classtype";
 import { ISubject } from "./subject";
 import { ITuitionm } from "./tuitionm";
@@ -88,3 +88,31 @@ export interface IFeatureItem {
   
 
 export type TStyle = Record<string, string>;
+
+
+// ─── Generic resource item (the common shape across all 4 tabs) ───
+/**
+ * Anything that can be listed in the admin table must have at least
+ * an id and a name. Other fields are resource-specific.
+ */
+export interface IResourceItem {
+  id: number;
+  name?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface IColumn<T> {
+  /** Property of T to display by default. Use `render` for custom UI. */
+  key: keyof T;
+  /** Column header label. */
+  label: string;
+  /** Width hint, e.g. "120px" / "auto". */
+  width?: string;
+  /** Hide column on small screens (xs). */
+  hideOnMobile?: boolean;
+  /** Custom cell renderer. */
+  render?: (item: T) => ReactNode;
+  /** Cell className override. */
+  className?: string;
+}

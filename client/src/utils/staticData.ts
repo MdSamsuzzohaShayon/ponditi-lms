@@ -1,4 +1,4 @@
-import { ICategory, ICourse, IFilterOption, IInstructor, ITestimonial } from "@/types";
+import { ICategory, ICourse, IFilterOption, IInstructor, ITestimonial, IAdminTabConfig } from "@/types";
 
 export const filterData: IFilterOption[] = [
     // 'LocationIcon'
@@ -114,3 +114,53 @@ export const instructors: IInstructor[] = [
         image: "https://randomuser.me/api/portraits/men/46.jpg"
     }
 ]
+
+
+
+export const ADMIN_TABS: readonly IAdminTabConfig[] = [
+  {
+    key: 'medium',
+    label: 'Medium',
+    badge: 'MANAGE MEDIUMS',
+    titlePrefix: 'Tuition',
+    titleAccent: 'Mediums',
+    subtitle: 'Languages of instruction offered across courses and instructors.',
+    resourceName: 'Mediums',
+    singularName: 'Medium',
+    apiBase: '/api/tuitionm',
+  },
+  {
+    key: 'class-type',
+    label: 'Class Type',
+    badge: 'MANAGE CLASS TYPES',
+    titlePrefix: 'Class',
+    titleAccent: 'Types',
+    subtitle: 'Group students by academic level — from primary to higher secondary.',
+    resourceName: 'Class Types',
+    singularName: 'Class Type',
+    apiBase: '/api/classtype',
+  },
+  {
+    key: 'subject',
+    label: 'Subject',
+    badge: 'MANAGE SUBJECTS',
+    titlePrefix: 'Academic',
+    titleAccent: 'Subjects',
+    subtitle: 'Disciplines students can choose across mediums and class types.',
+    resourceName: 'Subjects',
+    singularName: 'Subject',
+    apiBase: '/api/subject',
+  },
+  {
+    key: 'users',
+    label: 'Users',
+    badge: 'MANAGE USERS',
+    titlePrefix: 'Platform',
+    titleAccent: 'Users',
+    subtitle: 'Teachers, students and admins registered on the platform.',
+    resourceName: 'Users',
+    singularName: 'User',
+    apiBase: '/api/user',
+  },
+] as const;
+

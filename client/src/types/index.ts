@@ -5,3 +5,4 @@ export * from './subject';
 export * from './enums';
 export * from './teacher';
 export * from './customer';
+export * from './admin';

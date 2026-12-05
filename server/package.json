@@ -7,6 +7,8 @@
     "build": "tsc && npm run copy:assets",
     "dev": "env NODE_ENV=development tsx watch src/server.ts",
     "start": "env NODE_ENV=production node dist/server.js",
+    "sync": "tsx src/scripts/sync-db.ts",
+    "check": "tsx src/scripts/check-db.ts",
     "copy:assets": "cp src/swagger-output.json dist/",
     "swagger-autogen": "node swagger.js",
     "migrate": "tsx node_modules/.bin/sequelize-cli db:migrate",

@@ -86,15 +86,15 @@ io.on('connection', socketRoutes);
 const PORT = process.env.PORT || 9000;
 
 // Ensure the configured admin exists before the server starts accepting traffic
-createAdmin()
-  .catch((err) => {
-    console.error('Admin bootstrap failed:', err && err.message ? err.message : err);
-  })
-  .finally(() => {
-    httpServer.listen(PORT, () => {
-      console.log(`Server is running on ${PORT}`);
+  createAdmin()
+    .catch((err) => {
+      console.error('Admin bootstrap failed:', err && err.message ? err.message : err);
+    })
+    .finally(() => {
+      httpServer.listen(PORT, () => {
+        console.log(`Server is running on ${PORT}`);
+      });
     });
-  });
 
 /*
 if (process.env.FORCE_DB_SYNC === 'true') {
@@ -109,4 +109,18 @@ if (process.env.FORCE_DB_SYNC === 'true') {
     console.log(`Server is running on ${PORT}`);
   });
 }
+*/
+
+/*
+db.sequelize.sync({ alter: true, force: true }).then(() => {
+  createAdmin()
+    .catch((err) => {
+      console.error('Admin bootstrap failed:', err && err.message ? err.message : err);
+    })
+    .finally(() => {
+      httpServer.listen(PORT, () => {
+        console.log(`Server is running on ${PORT}`);
+      });
+    });
+});
 */

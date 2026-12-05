@@ -167,7 +167,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
         <div className="container-xl px-4 px-lg-5">
           <div className="row align-items-center">
             <div className="col-lg-6 mb-5 mb-lg-0">
-              <span className={s.sectionBadge}>WHY EDUCAMB</span>
+              <span className={s.sectionBadge}>WHY Ponditi</span>
               <h2 className={s.sectionTitle}>Transform Your Learning <span className="text-gradient">Experience</span></h2>
               <p className={s.sectionSubtitle}>
                 We combine expert instruction with personalized attention to help you achieve your goals.
