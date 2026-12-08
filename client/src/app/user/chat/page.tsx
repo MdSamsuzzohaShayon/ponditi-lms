@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 
 // Redux
 import { useAppDispatch, useAppSelector } from '@/redux/store';
-import { resetErrorList, toggleLoading, setErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { fetchSelectedSingleUser, toggleAuthUser } from '@/redux/reducers/userReducer';
 import { fetchAllMessagesOfARoom } from '@/redux/reducers/messageReducer';
 
@@ -22,11 +22,14 @@ import axios from '@/config/axios';
 import { UserRoleEnum } from '@/types/enums';
 import { useRouter } from 'next/navigation';
 import { AuthUserInfoInterface } from '@/types/redux/userInterface';
+import { TError } from '@/types/elements';
+import { useToast } from '@/lib/ToastProvider';
 
 function ChatIndex() {
   let isMounted: boolean = true;
   const [receiverId, setReceiver] = useState<number | null>(null);
   const dispatch = useAppDispatch();
+  const { addToast } = useToast();
   const router  = useRouter();
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const isBreakpoint = useMediaQuery(786);
@@ -37,10 +40,10 @@ function ChatIndex() {
   const seenAllMessagesOfTheRoom = async (roomId: number) => {
     try {
       await axios.put(`/message/seen`, { roomId });
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while marking messages as seen. Please try again.", 'error');
       }
     }
   };
@@ -54,8 +57,6 @@ function ChatIndex() {
         const receiverIdInt: number = parseInt(newReceverId, 10);
         setReceiver(receiverIdInt);
         (async () => {
-          dispatch(resetErrorList());
-          // console.log({ userId });
           await Promise.all([
             dispatch(fetchSelectedSingleUser(receiverIdInt)),
             dispatch(fetchAllMessagesOfARoom({ receiverId: receiverIdInt, senderId: parseInt(String(authUserInfo?.id), 10) })),
@@ -90,33 +91,10 @@ function ChatIndex() {
           router.push('/admin');
         }
       }
-      dispatch(resetErrorList());
       dispatch(toggleLoading(false));
     }
   }, []);
 
-  /*
-    useEffect(() => {
-    if (isMounted === false) {
-      dispatch(toggleLoading(true));
-      const user = localStorage.getItem('user');
-      // console.log(user);
-      if (user === null) {
-        dispatch(toggleAuthUser(false));
-        router.push('/user/login');
-      } else {
-        dispatch(toggleAuthUser(true));
-        const userData = JSON.stringify(user);
-        if (userData.role === ADMIN) {
-          router.push('/admin');
-        }
-      }
-      dispatch(resetErrorList([]));
-      dispatch(toggleLoading(false));
-    }
-    isMounted = true;
-  }, []);
-  */
 
   // For mobile screen
   if (isBreakpoint) {

@@ -1,50 +1,43 @@
-/* eslint-disable react/no-array-index-key */
-/* eslint-disable jsx-a11y/anchor-is-valid */
-/* eslint-disable react/destructuring-assignment */
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from '../../config/axios';
-import { resetErrorList, setErrorList, toggleLoading } from '../../redux/reducers/elementsSlice';
+import { toggleLoading } from '../../redux/reducers/elementsSlice';
 import { setAddClassType, setClasstypeList, resetAddClassType } from '../../redux/reducers/classtypeReducer';
 import { useAppSelector } from '@/redux/store';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 // @ts-ignore
 function ClassTypeAdd(props) {
   const dispatch = useDispatch();
   const router = useRouter();
-  const subjectList = useAppSelector((state) => state.subject.subjectList);
+  const { addToast } = useToast();
+
   const tuitionmList = useAppSelector((state) => state.tuitionm.tuitionmList);
   const addClassType = useAppSelector((state) => state.classtype.addClassType);
 
   const addClassTypeHandler = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (addClassType.name === '') {
-      return dispatch(setErrorList(['You must put classtype name']));
+      addToast('You must put classtype name', 'error');
+      return;
     }
 
-    // if (addClassType.subjectId.length <= 0) {
-    //   return dispatch(setErrorList(['You must put select atleast one subject']));
-    // }
     try {
       dispatch(toggleLoading(true));
       const response = await axios.post('/classtype/add', addClassType);
-      // console.log(response);
       if (response.status === 201) {
-        // response.data.classType
         dispatch(setClasstypeList([response.data.classType, ...props.classtypeList]));
         dispatch(resetAddClassType());
-        dispatch(resetErrorList());
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+     
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred while adding class type. Please try again.', 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
@@ -52,7 +45,6 @@ function ClassTypeAdd(props) {
       // console.log('finally');
       dispatch(toggleLoading(false));
     }
-    return null;
   };
 
   const inputChangeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -60,21 +52,7 @@ function ClassTypeAdd(props) {
     dispatch(setAddClassType({ [e.target.name]: e.target.value }));
   };
 
-  const subjectSelectionHandler = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
-    // sshe.preventDefault();
-    const subjectIdList: number[] = [...addClassType.subjectId];
-    const targetedId = parseInt(e.target.value, 10);
-    // @ts-ignore
-    if (e.target.checked === true) {
-      subjectIdList.push(targetedId);
-      dispatch(setAddClassType({ subjectId: subjectIdList }));
-    } else {
-      // remove
-      const targetedIdIndex = subjectIdList.indexOf(targetedId);
-      subjectIdList.splice(targetedIdIndex, 1);
-      dispatch(setAddClassType({ subjectId: subjectIdList }));
-    }
-  };
+
 
   const tuitionMediumSelectionHandler = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
     // e.preventDefault();
@@ -127,22 +105,6 @@ function ClassTypeAdd(props) {
               </div>
             ))}
         </div>
-        {/* =============================
-        Do not delete it for now (if to delete clean all related functions ) */}
-        {/* <div className="row mx-0 mb-3">
-          <p className="fs-4">Subjects</p>
-          {subjectList &&
-            subjectList.map((sl, slIdx) => (
-              <div className="col-md-3" key={slIdx}>
-                <div className="form-check form-check-inline">
-                  <input className="form-check-input" type="checkbox" id={sl.name} name={sl.name} value={sl.id} onChange={subjectSelectionHandler} />
-                  <label className="form-check-label" htmlFor={sl.name}>
-                    {sl.name}
-                  </label>
-                </div>
-              </div>
-            ))}
-        </div> */}
         <div className="row mb-3 mx-0 d-flex">
           <div className="col">
             <button className="btn btn-primary w-fit" type="submit" id="classtype-addon">

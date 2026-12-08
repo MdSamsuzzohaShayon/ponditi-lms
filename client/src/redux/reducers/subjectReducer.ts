@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import axios from '../../config/axios';
-import { setErrorList } from './elementsSlice';
+
 import { SubjectInterface } from '../../types/redux/SubjectClassTuitionmInterface';
 
 
@@ -20,12 +20,9 @@ const fetchSubject = async (args: null, { dispatch, rejectWithValue }) => {
     // console.log('try');
     const response = await axios.get('/subject/all');
     return response.data;
-  } catch (error: any) {
-    console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 };
 

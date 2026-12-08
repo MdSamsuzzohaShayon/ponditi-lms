@@ -57,6 +57,8 @@ export interface ICustomer {
   ref?: number;
 }
 
+export interface IAuthTokenPayload extends Pick<ICustomer, 'id' | 'email' | 'role' | 'name'> { }
+
 export interface IUsersResponse {
   users: ICustomer[];
 }

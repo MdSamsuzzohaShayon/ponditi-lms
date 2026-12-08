@@ -1,7 +1,4 @@
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { setErrorList } from './elementsSlice';
 import axios from '../../config/axios';
 import { TuitionmInterface } from '../../types/redux/SubjectClassTuitionmInterface';
 
@@ -20,12 +17,9 @@ const fetchTuitionm = async (args: null, { dispatch, rejectWithValue }) => {
     const response = await axios.get('/tuitionm/all');
     // console.log(response);
     return response.data;
-  } catch (error: any) {
-    console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 };
 

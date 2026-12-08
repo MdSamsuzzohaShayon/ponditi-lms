@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import  "bootstrap/dist/css/bootstrap.min.css"
+import "bootstrap/dist/css/bootstrap.min.css"
 import "@/styles/globals.scss";
 import ThemeProvider from "@/lib/ThemeProvider";
 import Footer from "@/components/layouts/Footer";
 import ReduxProvider from "@/lib/ReduxProvider";
 import Navbar from "@/components/layouts/Navbar";
+import UserProvider from "@/lib/UserProvider";
+import { ToastProvider } from "@/lib/ToastProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,13 +32,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} pageRoot`}>
-        <ReduxProvider>
-          <ThemeProvider>
-            <Navbar />
-            {children}
-            <Footer />
-          </ThemeProvider>
-        </ReduxProvider>
+        <UserProvider>
+          <ReduxProvider>
+            <ThemeProvider>
+              <ToastProvider>
+                <Navbar />
+                {children}
+                <Footer />
+              </ToastProvider>
+            </ThemeProvider>
+          </ReduxProvider>
+        </UserProvider>
       </body>
     </html>
   );

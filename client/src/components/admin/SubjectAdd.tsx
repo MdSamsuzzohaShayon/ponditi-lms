@@ -4,52 +4,49 @@
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from '@/config/axios';
-import { setErrorList, toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { setAddSubject, resetAddSubject, setSubjectList } from '@/redux/reducers/subjectReducer';
 import { useAppSelector } from '@/redux/store';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types';
 
 // @ts-ignore
 function SubjectAdd(props) {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const addSubject = useAppSelector((state) => state.subject.addSubject);
 
   const addSubjectHandler = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (addSubject.name === '') {
-      return dispatch(setErrorList(['You must put subject name']));
+      addToast('You must put subject name', 'error');
+      return;
     }
     // @ts-ignore
     if (addSubject?.classTypeId === 0) {
-      return dispatch(setErrorList(['You must select classtype']));
+      addToast('You must select classtype', 'error');
+      return;
     }
     try {
       dispatch(toggleLoading(true));
       const response = await axios.post('/subject/add', addSubject);
-      // console.log(response);
       if (response.status === 201) {
-        dispatch(resetErrorList());
-        // add subject to the list
         dispatch(setSubjectList([response.data.subject, ...props.subjectList]));
-        // reset subject
         dispatch(resetAddSubject());
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred while adding subject. Please try again.', 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
     } finally {
-      // console.log('finally');
       dispatch(toggleLoading(false));
     }
   };

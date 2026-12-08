@@ -112,22 +112,22 @@
     }
   }
   
-  .newsletterButton {
-    padding: 12px 20px;
-    background: $green;
-    border: none;
-    border-radius: 12px;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
+  // .newsletterButton {
+  //   padding: 12px 20px;
+  //   background: $green;
+  //   border: none;
+  //   border-radius: 12px;
+  //   color: white;
+  //   font-weight: 600;
+  //   cursor: pointer;
+  //   transition: all 0.3s ease;
   
-    &:hover {
-      background: $green-dark;
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(62,200,120,0.3);
-    }
-  }
+  //   &:hover {
+  //     background: $green-dark;
+  //     transform: translateY(-2px);
+  //     box-shadow: 0 5px 15px rgba(62,200,120,0.3);
+  //   }
+  // }
   
   .footerBottom {
     margin-top: 60px;

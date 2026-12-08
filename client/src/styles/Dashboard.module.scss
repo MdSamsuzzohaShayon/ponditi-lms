@@ -1,0 +1,642 @@
+@use './abstracts/variables' as *;
+@use './abstracts/mixins' as *;
+
+/* ============================================================
+   ROOT WRAPPER
+   ============================================================ */
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+
+/* ============================================================
+   PROFILE HERO CARD
+   ============================================================ */
+
+.profileCard {
+  position: relative;
+  background: linear-gradient(180deg, #FBFAFE 0%, #FFFFFF 100%);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 20px 40px -20px rgba(74, 61, 143, 0.18),
+              0 4px 12px -4px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.25rem;
+  overflow: hidden;
+
+  /* Ambient echo — subtle, scoped to the card */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(62, 200, 120, 0.14), transparent 65%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    padding: 2rem 2.25rem;
+    gap: 1.75rem;
+  }
+}
+
+.avatarWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatarRing {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+  box-shadow: 0 20px 40px -20px rgba(74, 61, 143, 0.5);
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--color-surface-muted);
+}
+
+.uploadBtn {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 3px solid #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s, filter 0.15s;
+
+  &:hover {
+    filter: brightness(1.1);
+    transform: scale(1.05);
+  }
+}
+
+.uploadIcon {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(1);
+}
+
+.profileInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  background: var(--color-primary-100);
+  color: var(--color-primary);
+  border: 1px solid rgba(74, 61, 143, 0.15);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.profileName {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-weight: 700;
+  color: var(--color-text-strong);
+  margin: 0 0 0.4rem;
+  text-transform: capitalize;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.profileMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.metaIcon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+
+
+/* ============================================================
+   AVAILABILITY TOGGLE
+   ============================================================ */
+
+.statusToggleWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+
+  @media (min-width: 768px) {
+    align-items: flex-end;
+  }
+}
+
+.statusLabel {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.statusToggle {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  padding: 3px;
+  gap: 2px;
+}
+
+.statusBtn {
+  padding: 0.4rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.statusOnActive {
+  background: var(--color-accent);
+  color: #fff;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.statusOffActive {
+  background: var(--color-primary);
+  color: #fff;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+
+/* ============================================================
+   PENDING-REVIEW CALLOUT
+   ============================================================ */
+
+.alertWarning {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 1rem 1.15rem;
+  background: #FFF8E6;
+  border: 1px solid #F0B429;
+  border-left: 4px solid #F0B429;
+  border-radius: 12px;
+}
+
+.alertIcon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.alertTitle {
+  margin: 0 0 0.15rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #7A5A00;
+}
+
+.alertText {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #8A6B10;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   ACTION BUTTONS
+   ============================================================ */
+
+.actionRow {
+  display: flex;
+  gap: 0.75rem;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.btnPrimary,
+.btnSecondary {
+  flex: 1;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+}
+
+.btnPrimary {
+  background: linear-gradient(135deg, var(--color-primary), #5E4FB0);
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -12px rgba(74, 61, 143, 0.55);
+    color: #fff;
+  }
+}
+
+.btnSecondary {
+  background: #fff;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+
+  &:hover {
+    background: var(--color-primary-100);
+    transform: translateY(-1px);
+    color: var(--color-primary);
+  }
+}
+
+
+/* ============================================================
+   INFO CARDS & SECTION HEADERS
+   ============================================================ */
+
+.infoCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.04);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.sectionIcon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-100);
+  border-radius: 10px;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.btnGhost {
+  height: 36px;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--color-primary-100);
+    border-color: var(--color-primary);
+  }
+}
+
+
+/* ============================================================
+   INFO GRID (label / value tiles)
+   ============================================================ */
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.infoRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.95rem;
+  background: var(--color-surface-muted);
+  border-radius: 10px;
+}
+
+.infoRowWide {
+  @media (min-width: 640px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.infoLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.infoValue {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-strong);
+  word-break: break-word;
+}
+
+.infoValueMuted {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.nidImage {
+  max-width: 200px;
+  max-height: 120px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+}
+
+
+/* ============================================================
+   RATE TABLE
+   ============================================================ */
+
+.rateTableWrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.rateTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-primary);
+    background: var(--color-primary-100);
+    border-bottom: 1px solid var(--color-border);
+    white-space: nowrap;
+  }
+
+  thead th + th {
+    border-left: 1px solid rgba(74, 61, 143, 0.15);
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    color: var(--color-text-strong);
+    font-weight: 500;
+    background: #fff;
+
+    & + td {
+      border-left: 1px solid var(--color-border);
+    }
+  }
+}
+
+
+/* ============================================================
+   CHIP GROUPS
+   ============================================================ */
+
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  background: var(--color-primary-100);
+  color: var(--color-primary);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border: 1px solid rgba(74, 61, 143, 0.12);
+  line-height: 1;
+}
+
+.chipAccent {
+  background: var(--color-accent-100);
+  color: #1A6B3A;
+  border-color: rgba(62, 200, 120, 0.2);
+}
+
+.subSectionLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin: 0 0 0.6rem;
+}
+
+.subjectColumns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+
+/* ============================================================
+   EXAM CARDS
+   ============================================================ */
+
+.examGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.examCard {
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.examCardHeader {
+  padding: 0.65rem 1rem;
+  background: var(--color-primary-100);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-height: 34px;
+}
+
+.examCardBody {
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.examLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+
+  span:first-child {
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+  }
+  span:last-child {
+    color: var(--color-text-strong);
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+  }
+}
+
+
+/* ============================================================
+   FEEDBACK / REVIEWS
+   ============================================================ */
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reviewItem {
+  background: var(--color-surface-muted);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+}
+
+.reviewStars {
+  flex-shrink: 0;
+  min-width: 130px;
+}
+
+.reviewComment {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-body);
+  line-height: 1.55;
+}

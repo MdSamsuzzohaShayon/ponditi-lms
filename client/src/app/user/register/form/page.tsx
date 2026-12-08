@@ -9,7 +9,7 @@ import axios from '@/config/axios';
 
 // Redux
 import { useAppDispatch, useAppSelector } from '@/redux/store';
-import { resetErrorList, setErrorList, toggleLoading, setNoValidate, setSuccessMessageList, resetSuccessMessageList } from '@/redux/reducers/elementsSlice';
+import {toggleLoading, setNoValidate, setSuccessMessageList, resetSuccessMessageList } from '@/redux/reducers/elementsSlice';
 import { fetchAllClassTypes } from '@/redux/reducers/classtypeReducer';
 import { fetchAllSubjects } from '@/redux/reducers/subjectReducer';
 import { fetchAllTuitionms } from '@/redux/reducers/tuitionmReducer';
@@ -23,6 +23,8 @@ import Loader from '@/components/elements/Loader';
 import MessageList from '@/components/elements/MessageList';
 import { useRouter } from 'next/navigation';
 import { UserRoleEnum } from '@/types/enums';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 // REGISTRATION PAGE COMPONENT
 function RegistrationIndex() {
@@ -33,6 +35,7 @@ function RegistrationIndex() {
   // HOOKS
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const {addToast} = useToast();
 
   // LOCAL STATE
   const [userId, setUserId] = useState<number | null>(null);
@@ -62,10 +65,12 @@ function RegistrationIndex() {
     // }
     const userObj = { ...registerableUser };
     if (selectedTuitionmList.length === 0) {
-      return dispatch(setErrorList(['Please select a tuition medium']));
+      addToast('Please select a tuition medium', 'error');
+      return;
     }
     if (selectedClasstypeList.length === 0) {
-      return dispatch(setErrorList(['Please select a class']));
+      addToast('Please select a class type', 'error');
+      return;
     }
 
     try {
@@ -79,22 +84,19 @@ function RegistrationIndex() {
       });
       // console.log(response);
       if (response.status === 202 || response.status === 201 || response.status === 200) {
-        dispatch(resetErrorList());
-        // dispatch(setUserFormsType(SEND_CODE));
-        dispatch(setSuccessMessageList(['Registered user successfully, now you can login']));
+        addToast('Registered user successfully, now you can login', 'success');
         dispatch(resetRegisterableUser());
         router.push('/user/login');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while registering the user. Please try again.", 'error');
       } else {
-        dispatch(setErrorList([JSON.stringify(error.response.data)]));
+        addToast('An error occurred while registering the user. Please try again.', 'error');
       }
       dispatch(toggleLoading(false));
     }
-    return null;
   };
 
   /**
@@ -112,13 +114,11 @@ function RegistrationIndex() {
       console.log({ validationPassed });
       if (validationPassed === false) return null;
     }
-    dispatch(resetErrorList());
     return dispatch(setSelectedStep(stepNo));
   };
 
   const prevStepHandler = (pscse: React.SyntheticEvent) => {
     pscse.preventDefault();
-    dispatch(resetErrorList());
     return dispatch(setSelectedStep(selectedStep - 1));
   };
 
@@ -128,8 +128,6 @@ function RegistrationIndex() {
     }
     const valPass = stepBtnHandler(nscse, selectedStep);
     if (valPass === null) return null;
-    // nscse.preventDefault();
-    // dispatch(resetErrorList());
     return dispatch(setSelectedStep(selectedStep + 1));
   };
 
@@ -139,7 +137,6 @@ function RegistrationIndex() {
    */
   const changeValidationPassed = (valPass: boolean) => {
     validationPassed = valPass;
-    // console.log({ validationPassed, valPass });
   };
 
   /**
@@ -162,7 +159,6 @@ function RegistrationIndex() {
    * FETCH DATA ON COMPONENT MOUNT
    */
   useEffect(() => {
-    dispatch(resetErrorList());
     dispatch(resetRegisterableUser());
     dispatch(resetSuccessMessageList());
     if (isMounted) {
@@ -173,7 +169,6 @@ function RegistrationIndex() {
         const userIdInt = parseInt(newUserId, 10);
         setUserId(userIdInt);
         (async () => {
-          dispatch(resetErrorList());
           await Promise.all([dispatch(fetchAllClassTypes(null)), dispatch(fetchAllSubjects(null)), dispatch(fetchAllTuitionms(null))]);
         })();
       } else {

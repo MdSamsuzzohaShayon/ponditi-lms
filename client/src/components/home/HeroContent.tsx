@@ -87,7 +87,7 @@ const HeroContent = ({ classTypes, subjects, tuitionms, s }: HeroContentProps) =
                 Transformative education for those who learn differently — discover your path to brilliance.
             </p>
 
-            <a href="#" className={`d-inline-flex align-items-center gap-2 text-decoration-none ${s.heroCta} ${s.fadeUp} ${s.d3}`}>
+            <a href="#" className={`btn btn--primary ${s.fadeUp} ${s.d3}`}>
                 <span className={s.ctaArrowCircle}>
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none"
                         stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -117,7 +117,7 @@ const HeroContent = ({ classTypes, subjects, tuitionms, s }: HeroContentProps) =
                     <FilterSelect s={s} key="medium" label="Medium" icon={null} options={(tuitionms || []).map((t) => ({id: t.id, name: t.name}))} />
                     <FilterSelect s={s} key="class" label="Class" icon={null} options={(classTypes || []).map(ct => ({id: ct.id, name: ct.name}))} />
                     <FilterSelect s={s} key="subject" label="Subject" icon={null} options={(subjects || []).map((s) => ({id: s.id, name: s.name}))} />
-                    <button className={s.searchBtn}>
+                    <button className="btn btn--success">
                         <SearchIcon />
                         Search
                     </button>

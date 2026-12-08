@@ -1,8 +1,131 @@
-'use client'
+'use client';
+
+// ─────────────────────────────────────────────
+//  PONDITI · CONTACT PAGE
+//  Rebuilt on the Ponditi Design System:
+//  hero backdrop + ambient orbs + ghost word,
+//  Badge → Title(+gradient) → Subtitle headers,
+//  Playfair Display / Cabinet Grotesk pairing,
+//  filterBar-style form card, instructorCard-style
+//  team cards, fadeUp stagger motion.
+// ─────────────────────────────────────────────
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import styles from '@/styles/Contact.module.scss';
+import s from '@/styles/Contact.module.scss';
+import CircleRing from '@/components/svg/CircleRing';
+import DotsGrid from '@/components/svg/DotsGrid';
+import StarBurst from '@/components/svg/StarBurst';
+
+// ── Inline icons (24px, currentColor — same idiom as components/icons) ──
+
+const MapPinIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const PhoneIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+  </svg>
+);
+
+const MailIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const ArrowRightIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2}>
+    <line x1={3} y1={8} x2={13} y2={8} />
+    <polyline points="9,4 13,8 9,12" />
+  </svg>
+);
+
+// ── Data (content carried over from the previous contact page) ──
+
+interface IContactInfo {
+  icon: React.ReactNode;
+  title: string;
+  details: string[];
+}
+
+const contactInfo: IContactInfo[] = [
+  {
+    icon: <MapPinIcon />,
+    title: 'Visit Us',
+    details: ['House 12, Road 5', 'Block A, Banani', 'Dhaka - 1213, Bangladesh'],
+  },
+  {
+    icon: <PhoneIcon />,
+    title: 'Call Us',
+    details: ['+880 1234-567890', '+880 1987-654321', '24/7 Support Available'],
+  },
+  {
+    icon: <MailIcon />,
+    title: 'Email Us',
+    details: ['info@ponditi.com', 'support@ponditi.com', 'careers@ponditi.com'],
+  },
+  {
+    icon: <ClockIcon />,
+    title: 'Working Hours',
+    details: ['Sat - Thu: 9:00 AM - 8:00 PM', 'Friday: 2:00 PM - 8:00 PM', '24/7 Online Support'],
+  },
+];
+
+interface ISupportMember {
+  name: string;
+  role: string;
+  avatar: string;
+  email: string;
+  response: string;
+}
+
+const supportTeam: ISupportMember[] = [
+  {
+    name: 'Rafiq Ahmed',
+    role: 'Customer Support Lead',
+    avatar: '/team/rafiq.jpg',
+    email: 'rafiq@ponditi.com',
+    response: 'Usually responds in 5min',
+  },
+  {
+    name: 'Fatima Begum',
+    role: 'Technical Support',
+    avatar: '/team/fatima.jpg',
+    email: 'fatima@ponditi.com',
+    response: 'Usually responds in 10min',
+  },
+  {
+    name: 'Hasan Mahmud',
+    role: 'Tutor Support',
+    avatar: '/team/hasan.jpg',
+    email: 'hasan@ponditi.com',
+    response: 'Usually responds in 15min',
+  },
+];
+
+const subjectOptions = [
+  { value: 'general', label: 'General Inquiry' },
+  { value: 'support', label: 'Technical Support' },
+  { value: 'tutor', label: 'Become a Tutor' },
+  { value: 'payment', label: 'Payment Issue' },
+  { value: 'feedback', label: 'Feedback' },
+  { value: 'other', label: 'Other' },
+];
+
+// ── Page Component ────────────────────────────
 
 function ContactPage() {
   const [formData, setFormData] = useState({
@@ -10,12 +133,14 @@ function ContactPage() {
     email: '',
     phone: '',
     subject: '',
-    message: ''
+    message: '',
   });
 
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -28,140 +153,107 @@ function ContactPage() {
     setTimeout(() => setIsSubmitted(false), 3000);
   };
 
-  // Contact information
-  const contactInfo = [
-    {
-      icon: "📍",
-      title: "Visit Us",
-      details: ["House 12, Road 5", "Block A, Banani", "Dhaka - 1213, Bangladesh"]
-    },
-    {
-      icon: "📞",
-      title: "Call Us",
-      details: ["+880 1234-567890", "+880 1987-654321", "24/7 Support Available"]
-    },
-    {
-      icon: "✉️",
-      title: "Email Us",
-      details: ["info@ponditi.com", "support@ponditi.com", "careers@ponditi.com"]
-    },
-    {
-      icon: "🕐",
-      title: "Working Hours",
-      details: ["Sat - Thu: 9:00 AM - 8:00 PM", "Friday: 2:00 PM - 8:00 PM", "24/7 Online Support"]
-    }
-  ];
-
-  // Support team
-  const supportTeam = [
-    {
-      name: "Rafiq Ahmed",
-      role: "Customer Support Lead",
-      avatar: "/team/rafiq.jpg",
-      email: "rafiq@ponditi.com",
-      response: "Usually responds in 5min"
-    },
-    {
-      name: "Fatima Begum",
-      role: "Technical Support",
-      avatar: "/team/fatima.jpg",
-      email: "fatima@ponditi.com",
-      response: "Usually responds in 10min"
-    },
-    {
-      name: "Hasan Mahmud",
-      role: "Tutor Support",
-      avatar: "/team/hasan.jpg",
-      email: "hasan@ponditi.com",
-      response: "Usually responds in 15min"
-    }
-  ];
-
   return (
     <main>
-      <section className={`py-5 ${styles.hero}`}>
-        {/* Decorative blobs - EXACT same as MainPage */}
-        <span className={styles.blob1} aria-hidden="true" />
-        <span className={styles.blob2} aria-hidden="true" />
-        <span className={styles.gridOverlay} aria-hidden="true" />
+      {/* ═══ HERO: info column + form card ═══ */}
+      <section className={s.hero}>
+        <div className={s.ambientOrb1} aria-hidden="true" />
+        <div className={s.ambientOrb2} aria-hidden="true" />
+        <span className={s.bgWord} aria-hidden="true">contact</span>
 
-        <div className="container position-relative">
-          <div className="row align-items-center g-5">
-            
+        <div className={`${s.deco} ${s.decoRingTopRight}`} aria-hidden="true">
+          <CircleRing size={80} color="#3EC878" strokeWidth={2} />
+        </div>
+        <div className={`${s.deco} ${s.decoRingLeft}`} aria-hidden="true">
+          <CircleRing size={56} color="#4A3D8F" strokeWidth={2} dashed />
+        </div>
+        <div className={`${s.deco} ${s.decoDotsBottom}`} aria-hidden="true">
+          <DotsGrid color="#3EC878" cols={7} rows={7} gap={15} />
+        </div>
+        <div className={`${s.deco} ${s.decoDotsTop}`} aria-hidden="true">
+          <DotsGrid color="#4A3D8F" cols={5} rows={5} />
+        </div>
+        <div className={`${s.deco} ${s.decoStar}`} aria-hidden="true">
+          <StarBurst size={30} color="rgba(62,200,120,0.65)" />
+        </div>
+        <div className={`${s.deco} ${s.decoSquare}`} aria-hidden="true">
+          <StarBurst size={22} color="rgba(74,61,143,0.32)" />
+        </div>
+
+        <div className="container-xl px-4 px-lg-5 w-100" style={{ position: 'relative', zIndex: 4 }}>
+          <div className="row align-items-start g-5">
             {/* ── LEFT COLUMN: Contact Info ── */}
             <div className="col-12 col-lg-6">
-              <div className={styles.badge}>📞 Get in Touch</div>
+              <div className={s.heroContent}>
+                <div className={`${s.badge} ${s.fadeUp}`}>Get in Touch</div>
 
-              <h1 className={styles.headline}>
-                We'd Love to{" "}
-                <span className={styles.highlight}>Hear</span>
-                <br />From You
-              </h1>
+                <h1 className={`${s.headline} ${s.fadeUp} ${s.d1}`}>
+                  We&rsquo;d Love to <span className={s.highlight}>Hear</span>
+                  <br />
+                  From You
+                </h1>
 
-              <p className={styles.subtext}>
-                Have questions about our platform? Need help finding a tutor? 
-                Our support team is here to help you 24/7.
-              </p>
+                <p className={`${s.subtext} ${s.fadeUp} ${s.d2}`}>
+                  Have questions about our platform? Need help finding a tutor?
+                  Our support team is here to help you 24/7.
+                </p>
 
-              {/* Contact Info Cards Grid */}
-              <div className={styles.infoGrid}>
-                {contactInfo.map((info, index) => (
-                  <div key={index} className={styles.infoCard}>
-                    <div className={styles.infoIcon}>{info.icon}</div>
-                    <div className={styles.infoContent}>
+                {/* Contact Info Cards Grid */}
+                <div className={`${s.infoGrid} ${s.fadeUp} ${s.d3}`}>
+                  {contactInfo.map((info, index) => (
+                    <div key={index} className={s.infoCard}>
+                      <div className={s.infoIcon}>{info.icon}</div>
                       <h3>{info.title}</h3>
                       {info.details.map((detail, i) => (
                         <p key={i}>{detail}</p>
                       ))}
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              {/* Social Links */}
-              <div className={styles.socialSection}>
-                <h4>Follow Us</h4>
-                <div className={styles.socialLinks}>
-                  <a href="#" className={styles.socialLink}>
-                    <img src="/icons/fb.svg" alt="Facebook" />
-                  </a>
-                  <a href="#" className={styles.socialLink}>
-                    <img src="/icons/twitter.svg" alt="Twitter" />
-                  </a>
-                  <a href="#" className={styles.socialLink}>
-                    <img src="/icons/linkedin.svg" alt="LinkedIn" />
-                  </a>
-                  <a href="#" className={styles.socialLink}>
-                    <img src="/icons/instagram.svg" alt="Instagram" />
-                  </a>
+                {/* Social Links */}
+                <div className={`${s.socialSection} ${s.fadeUp} ${s.d4}`}>
+                  <h4>Follow Us</h4>
+                  <div className={s.socialLinks}>
+                    <a href="#" className={s.socialLink} aria-label="Facebook">
+                      <img src="/icons/fb.svg" alt="" />
+                    </a>
+                    <a href="#" className={s.socialLink} aria-label="Twitter">
+                      <img src="/icons/twitter.svg" alt="" />
+                    </a>
+                    <a href="#" className={s.socialLink} aria-label="LinkedIn">
+                      <img src="/icons/linkedin.svg" alt="" />
+                    </a>
+                    <a href="#" className={s.socialLink} aria-label="Instagram">
+                      <img src="/icons/instagram.svg" alt="" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* ── RIGHT COLUMN: Contact Form ── */}
-            <div className={`col-lg-6 ${styles.formColumn}`}>
-              <div className={`${styles.formCard} shadow-lg`}>
-                <h2 className={styles.formTitle}>Send us a Message</h2>
-                <p className={styles.formSubtitle}>
-                  Fill out the form below and we'll get back to you within 24 hours
+            <div className="col-12 col-lg-6">
+              <div className={`${s.formCard} ${s.fadeUp} ${s.d2}`}>
+                <h2 className={s.formTitle}>Send us a Message</h2>
+                <p className={s.formSubtitle}>
+                  Fill out the form below and we&rsquo;ll get back to you within 24 hours
                 </p>
 
                 {isSubmitted ? (
-                  <div className={styles.successMessage}>
-                    <span className={styles.successIcon}>✓</span>
+                  <div className={s.successMessage}>
+                    <span className={s.successIcon}>✓</span>
                     <h3>Message Sent Successfully!</h3>
-                    <p>Thank you for contacting us. We'll respond within 24 hours.</p>
+                    <p>Thank you for contacting us. We&rsquo;ll respond within 24 hours.</p>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
-                    <div className="row g-4">
+                    <div className="row g-3">
                       <div className="col-md-6">
-                        <label htmlFor="name" className={styles.label}>
-                          👤 Full Name
-                        </label>
+                        <label htmlFor="name" className={s.label}>Full Name</label>
                         <input
                           type="text"
-                          className={`form-control ${styles.input}`}
+                          className={`form-control ${s.input}`}
                           id="name"
                           name="name"
                           value={formData.name}
@@ -172,12 +264,10 @@ function ContactPage() {
                       </div>
 
                       <div className="col-md-6">
-                        <label htmlFor="email" className={styles.label}>
-                          📧 Email Address
-                        </label>
+                        <label htmlFor="email" className={s.label}>Email Address</label>
                         <input
                           type="email"
-                          className={`form-control ${styles.input}`}
+                          className={`form-control ${s.input}`}
                           id="email"
                           name="email"
                           value={formData.email}
@@ -188,12 +278,10 @@ function ContactPage() {
                       </div>
 
                       <div className="col-md-6">
-                        <label htmlFor="phone" className={styles.label}>
-                          📱 Phone Number
-                        </label>
+                        <label htmlFor="phone" className={s.label}>Phone Number</label>
                         <input
                           type="tel"
-                          className={`form-control ${styles.input}`}
+                          className={`form-control ${s.input}`}
                           id="phone"
                           name="phone"
                           value={formData.phone}
@@ -203,11 +291,9 @@ function ContactPage() {
                       </div>
 
                       <div className="col-md-6">
-                        <label htmlFor="subject" className={styles.label}>
-                          📌 Subject
-                        </label>
+                        <label htmlFor="subject" className={s.label}>Subject</label>
                         <select
-                          className={`form-select ${styles.input}`}
+                          className={`form-select ${s.input}`}
                           id="subject"
                           name="subject"
                           value={formData.subject}
@@ -215,21 +301,18 @@ function ContactPage() {
                           required
                         >
                           <option value="">Select a subject</option>
-                          <option value="general">General Inquiry</option>
-                          <option value="support">Technical Support</option>
-                          <option value="tutor">Become a Tutor</option>
-                          <option value="payment">Payment Issue</option>
-                          <option value="feedback">Feedback</option>
-                          <option value="other">Other</option>
+                          {subjectOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
                         </select>
                       </div>
 
                       <div className="col-12">
-                        <label htmlFor="message" className={styles.label}>
-                          💬 Message
-                        </label>
+                        <label htmlFor="message" className={s.label}>Message</label>
                         <textarea
-                          className={`form-control ${styles.textarea}`}
+                          className={`form-control ${s.input} ${s.textarea}`}
                           id="message"
                           name="message"
                           rows={5}
@@ -241,13 +324,14 @@ function ContactPage() {
                       </div>
 
                       <div className="col-12">
-                        <div className={styles.formFooter}>
-                          <p className={styles.privacyNote}>
+                        <div className={s.formFooter}>
+                          <p className={s.privacyNote}>
                             By submitting, you agree to our{' '}
                             <Link href="/privacy">Privacy Policy</Link>
                           </p>
-                          <button type="submit" className={`btn ${styles.submitBtn}`}>
-                            Send Message →
+                          <button type="submit" className={s.submitBtn}>
+                            Send Message
+                            <ArrowRightIcon />
                           </button>
                         </div>
                       </div>
@@ -258,61 +342,68 @@ function ContactPage() {
             </div>
           </div>
 
-          {/* ── Support Team Section ── */}
-          <div className={`row mt-5 pt-5 ${styles.teamSection}`}>
-            <div className="col-12 text-center">
-              <div className={styles.teamBadge}>👥 Our Support Heroes</div>
-              <h2 className={styles.teamTitle}>
-                Meet Our <span className={styles.highlight}>Support Team</span>
+          {/* ═══ SUPPORT TEAM SECTION ═══ */}
+          <div className={`row mt-5 pt-5 ${s.teamSection}`}>
+            <div className="col-12 text-center mb-5">
+              <span className={s.sectionBadge}>SUPPORT HEROES</span>
+              <h2 className={s.sectionTitle}>
+                Meet Our <span className={s.highlight}>Support Team</span>
               </h2>
-              <p className={styles.teamSubtitle}>
+              <p className={s.sectionSubtitle}>
                 Friendly experts ready to help you 24/7
               </p>
             </div>
 
             {supportTeam.map((member, index) => (
-              <div key={index} className="col-md-4">
-                <div className={styles.teamCard}>
-                  <div className={styles.teamAvatar}>
-                    <img src={member.avatar} alt={member.name} />
-                    <div className={styles.statusDot} />
+              <div key={index} className="col-12 col-md-4">
+                <div className={s.teamCard} style={{ animationDelay: `${0.1 * (index + 1)}s` }}>
+                  <div className={s.teamAvatar}>
+                    <img src={member.avatar} alt={member.name} className={s.teamAvatarImg} />
+                    <div className={s.statusDot} />
                   </div>
                   <h3>{member.name}</h3>
-                  <p className={styles.teamRole}>{member.role}</p>
-                  <a href={`mailto:${member.email}`} className={styles.teamEmail}>
+                  <p className={s.teamRole}>{member.role}</p>
+                  <a href={`mailto:${member.email}`} className={s.teamEmail}>
                     {member.email}
                   </a>
-                  <p className={styles.teamResponse}>{member.response}</p>
+                  <br />
+                  <span className={s.teamResponse}>{member.response}</span>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* ── Map Section ── */}
-          <div className={`row mt-5 ${styles.mapSection}`}>
+          {/* ═══ MAP SECTION ═══ */}
+          <div className={`row mt-5 ${s.mapSection}`}>
             <div className="col-12">
-              <div className={styles.mapCard}>
-                <div className={styles.mapPlaceholder}>
-                  {/* Replace with actual Google Maps iframe */}
-                  <div className={styles.mapOverlay}>
-                    <img src="/shape/map-placeholder.svg" alt="Map" />
-                    <div className={styles.mapLocation}>
-                      <span className={styles.pin}>📍</span>
-                      <p>Ponditil HQ, Banani, Dhaka</p>
-                    </div>
+              <div className={s.mapCard}>
+                <div className={s.mapVisual}>
+                  <div className={s.mapPattern} aria-hidden="true" />
+                  {/* Replace this visual with the Google Maps iframe when ready */}
+                  <div className={s.mapPinChip}>
+                    <MapPinIcon />
+                    <p>Ponditi HQ, Banani, Dhaka</p>
                   </div>
                 </div>
-                <div className={styles.mapInfo}>
+                <div className={s.mapInfo}>
                   <h3>Visit Our Office</h3>
-                  <p>We'd love to meet you in person!</p>
-                  <Link href="https://maps.google.com" target="_blank" className={styles.mapBtn}>
-                    Get Directions →
-                  </Link>
+                  <p>
+                    We&rsquo;d love to meet you in person! Drop by our Banani office —
+                    our team will be happy to walk you through the platform.
+                  </p>
+                  <a
+                    href="https://maps.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={s.mapBtn}
+                  >
+                    Get Directions
+                    <ArrowRightIcon />
+                  </a>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
       </section>
     </main>

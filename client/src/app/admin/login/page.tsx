@@ -5,16 +5,18 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { setLoginAdmin } from '@/redux/reducers/adminReducer';
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { toggleAuthUser } from '@/redux/reducers/userReducer';
 import axios from '@/config/axios';
 import MessageList from '@/components/elements/MessageList';
 import Loader from '@/components/elements/Loader';
 import DotsGrid from '@/components/svg/DotsGrid';
 import CircleRing from '@/components/svg/CircleRing';
-import styles from '@/styles/AdminLogin.module.scss';
+import styles from '@/styles/Auth.module.scss';
+import { useToast } from '@/lib/ToastProvider';
 
 function AdminLoginPage() {
+  const {addToast} = useToast();
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -32,33 +34,27 @@ function AdminLoginPage() {
 
     // Validation
     if (!loginAdmin.emailorpass) {
-      return dispatch(setErrorList(['You must use email or phone number to login']));
+      return addToast('You must use email or phone number to login', "error");
     }
 
     if (loginAdmin.password.length < 6) {
-      return dispatch(setErrorList(['Password must be at least 6 characters long']));
+      return addToast('Password must be at least 6 characters long', "error");
     }
 
     // Prepare login object
-    const loginObj = { ...loginAdmin };
+    const loginObj = { ...loginAdmin } as {  password: string; email?: string; phone?: string, emailorpass?: string; };
     const pattern = /\d+/;
     
-    if (loginObj.emailorpass.includes('@') && loginObj.emailorpass.includes('.')) {
-      // @ts-ignore
+    if (loginObj.emailorpass && loginObj.emailorpass.includes('@') && loginObj.emailorpass.includes('.')) {
       loginObj.email = loginObj.emailorpass;
-      // @ts-ignore
       delete loginObj.emailorpass;
-      // @ts-ignore
       delete loginObj.phone;
-    } else if (pattern.test(loginObj.emailorpass)) {
-      // @ts-ignore
+    } else if (loginObj.emailorpass && pattern.test(loginObj.emailorpass)) {
       loginObj.phone = loginObj.emailorpass;
-      // @ts-ignore
       delete loginObj.email;
-      // @ts-ignore
       delete loginObj.emailorpass;
     } else {
-      return dispatch(setErrorList(['Please enter a valid phone number or email']));
+      return addToast('Please enter a valid phone number or email', "error");
     }
 
     try {
@@ -69,26 +65,18 @@ function AdminLoginPage() {
       });
 
       if (response.status === 200) {
-        dispatch(resetErrorList());
+        addToast('Login successful', "success");
         window.localStorage.setItem('user', JSON.stringify(response.data.user));
         dispatch(toggleAuthUser(true));
         router.push('/admin');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Admin Login Error:', error);
-      
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
-      
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
-        window.localStorage.removeItem('user');
-        await axios.post('/user/logout');
-      }
+      addToast('Login failed. Please check your credentials and try again.', "error");
+      window.localStorage.removeItem('user');
     } finally {
       dispatch(toggleLoading(false));
     }
-    return null;
   };
 
   // Redirect if already logged in
@@ -188,7 +176,7 @@ function AdminLoginPage() {
                     {/* Submit Button */}
                     <div className="col-12">
                       <div className={styles.formFooter}>
-                        <button type="submit" className={`btn ${styles.loginBtn}`}>
+                        <button type="submit" className={`btn btn-primary`}>
                           Access Admin Dashboard →
                         </button>
                       </div>

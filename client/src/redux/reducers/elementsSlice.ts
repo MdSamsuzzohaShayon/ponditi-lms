@@ -92,12 +92,6 @@ const elementsSlice = createSlice({
     toggleLoading: (state, action) => {
       state.isLoading = action.payload;
     },
-    setErrorList: (state, action) => {
-      state.errorList = action.payload;
-    },
-    resetErrorList: (state) => {
-      state.errorList = [];
-    },
     setSuccessMessageList: (state, action) => {
       state.successMessageList = action.payload;
     },
@@ -120,9 +114,7 @@ export const {
   openModal,
   closeModal,
   toggleLoading,
-  setErrorList,
   setSuccessMessageList,
-  resetErrorList,
   setNoValidate,
   setOpenPriceCalc,
   resetSuccessMessageList,

@@ -2,14 +2,17 @@ import React from 'react';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import axios from '../../config/axios';
-import { toggleLoading, setErrorList, resetErrorList } from '../../redux/reducers/elementsSlice';
+import { toggleLoading } from '../../redux/reducers/elementsSlice';
 import { resetAuthUserInfo } from '../../redux/reducers/userReducer';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 
 function ChangePass() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const initialUpdatePassword = {
     current: '',
@@ -21,30 +24,33 @@ function ChangePass() {
   const passwordChangeHandler = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (updatePassword.current === '' || updatePassword.password === '') {
-      return dispatch(setErrorList(['You must fill all the fields']));
+      addToast('You must fill all the fields', 'error');
+      return;
+
     }
     if (updatePassword.current.length < 6 || updatePassword.password.length < 6) {
-      return dispatch(setErrorList(['Password can not be less than 6 charecter long']));
+      addToast('Password can not be less than 6 charecter long', 'error');
+      return;
     }
     if (updatePassword.password !== updatePassword.password2) {
-      return dispatch(setErrorList(['Password did not match']));
+      addToast('Password did not match', 'error');
+      return;
     }
     try {
       dispatch(toggleLoading(true));
       const response = await axios.put('/admin/changepassword', updatePassword);
       if (response.status === 202) {
-        dispatch(resetErrorList());
+        addToast('Password changed successfully', 'success');
         router.push('/');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred while changing password. Please try again.', 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
@@ -57,8 +63,6 @@ function ChangePass() {
   };
 
   const inputChangeHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // console.log({ [e.target.name]: e.target.value });
-    // console.log(updatePassword);
     setUpdatePassword({ ...updatePassword, [e.target.name]: e.target.value });
   };
 

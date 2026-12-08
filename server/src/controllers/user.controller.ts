@@ -11,13 +11,14 @@ const db = require('../models');
 const keys = require('../config/keys');
 const cookieOptions = require('../config/cookie-config');
 const { s3, uploadImageToS3 } = require('../config/s3-config');
+const { Op } = require('sequelize');
 const { unlinkFile, compressImage, bufferToReadableStream } = require('../utils/fileFunctions');
 
 // eslint-disable-next-line object-curly-newline
 const { Customer, ClassType, Subject, Notification, Education, Tuitionm, Review } = db;
 const { ADMIN, TEACHER, STUDENT } = keys.roles;
 const {
- PENDING, APPROVED, REJECTED, REQUEST_REGISTER 
+  PENDING, APPROVED, REJECTED, REQUEST_REGISTER
 } = keys.scheduledClassStatus;
 const { BANGLA, ENGLISH, ARABIC } = keys.tuitionmedums;
 const { ONLINE, TL, SL } = keys.types;
@@ -357,13 +358,20 @@ const login = async (req, res) => {
   if (!errors.isEmpty()) {
     return res.status(406).json({ msg: JSON.stringify(errors.array()) });
   }
-  // const { email, password } = req.body;
-  // console.log(req.body);
+
   try {
-    const userExist = await Customer.findOne({ where: { phone: req.body.phone } });
-    // console.log({userExist});
+
+    const userExist = await Customer.findOne({
+      where: {
+        [Op.or]: [
+          { email: req.body.phone },
+          { phone: req.body.phone },
+        ],
+      },
+    });
+
+
     if (!userExist) return res.status(404).json({ msg: 'Invalid credentials' });
-    // console.log(userExist);
     if (userExist.dataValues.isActive === REQUEST_REGISTER) {
       await Customer.destroy({ where: { id: userExist.dataValues.id }, force: true });
       return res.status(406).json({ msg: 'Invalid credentials' });
@@ -371,9 +379,6 @@ const login = async (req, res) => {
     if (userExist.dataValues.role !== TEACHER && userExist.dataValues.role !== STUDENT) {
       return res.status(406).json({ msg: 'You are not teacher or student' });
     }
-    // if (userExist.dataValues.isActive !== APPROVED) {
-    //   return res.status(406).json({ msg: 'Admin will review your profile and approve' });
-    // }
 
     const isPasswordCorrect = await bcrypt.compare(req.body.password, userExist.dataValues.password);
     if (!isPasswordCorrect) {
@@ -384,12 +389,12 @@ const login = async (req, res) => {
       email: userExist.dataValues.email,
       id: userExist.dataValues.id,
       role: userExist.dataValues.role,
+      name: undefined,
     };
     const token = jwt.sign(userDetailResponse, process.env.JWT_SECRET, {
       expiresIn: '90d',
     });
     res.cookie('token', token, cookieOptions);
-    // @ts-ignore
     userDetailResponse.name = userExist.dataValues.name;
     return res.status(200).json({ msg: 'Logged in successfully', user: userDetailResponse });
   } catch (err) {
@@ -402,12 +407,8 @@ const logout = async (req, res) => {
   const options = {
     maxAge: 0,
   };
-  // if (process.env.NODE_ENV !== 'development') {
-  //   options.sameSite = 'none';
-  //   options.secure = true;
-  // }
   res.cookie('token', '', options); // Remove cookie
-  return res.status(200).json({ msg: 'Logout success' });
+  return res.status(204).json({ msg: 'Logout success' });
 };
 
 /**

@@ -1,0 +1,427 @@
+@use './abstracts/variables' as *;
+@use './abstracts/keyframes' as *;
+
+// ─────────────────────────────────────────────
+//  GLOBAL PAGE SETUP
+// ─────────────────────────────────────────────
+.aboutPage {
+  overflow-x: hidden;
+  background: $white;
+}
+
+// Reusable fadeUp animation classes (matching HomePage)
+.fadeUp {
+  animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.d1 { animation-delay: 0.1s !important; }
+.d2 { animation-delay: 0.25s !important; }
+.d3 { animation-delay: 0.4s !important; }
+.d4 { animation-delay: 0.55s !important; }
+
+// ─────────────────────────────────────────────
+//  HERO SECTION
+// ─────────────────────────────────────────────
+.heroSection {
+  position: relative;
+  padding: 120px 0 80px;
+  background: linear-gradient(145deg, #F0ECFF 0%, #F7F5FF 40%, #EAF9F1 100%);
+  overflow: hidden;
+}
+
+.ambientOrb1 {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74, 61, 143, 0.12) 0%, transparent 70%);
+  top: -100px;
+  left: -150px;
+  pointer-events: none;
+  animation: orbFloat 12s ease-in-out infinite;
+  z-index: 0;
+}
+
+.ambientOrb2 {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(62, 200, 120, 0.1) 0%, transparent 70%);
+  bottom: -80px;
+  right: -100px;
+  pointer-events: none;
+  animation: orbFloat2 15s ease-in-out infinite;
+  z-index: 0;
+}
+
+.deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.decoDots { top: 15%; right: 5%; animation: fadeIn 1s ease both; }
+.decoRing { bottom: 10%; left: 5%; animation: spinSlow 20s linear infinite; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1.5px solid rgba(74, 61, 143, 0.15);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: $purple;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(74, 61, 143, 0.08);
+}
+
+.headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: $dark;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+
+.subtext {
+  font-size: 1.1rem;
+  color: $mid;
+  line-height: 1.7;
+  max-width: 500px;
+  margin-bottom: 36px;
+}
+
+.imageWrapper {
+  position: relative;
+  padding: 20px;
+}
+
+.heroImage {
+  width: 100%;
+  border-radius: 30px;
+  box-shadow: 0 30px 60px rgba(74, 61, 143, 0.15);
+  position: relative;
+  z-index: 2;
+  animation: floatBob 6s ease-in-out infinite;
+}
+
+.floatCard {
+  position: absolute;
+  z-index: 5;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 12px 48px rgba(74, 61, 143, 0.16);
+  padding: 16px 20px;
+  border: 1.5px solid rgba(74, 61, 143, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.floatCard1 {
+  top: 15%;
+  left: -20px;
+  animation: popIn 0.6s 0.8s ease both, floatBob 5s 1.5s ease-in-out infinite;
+}
+
+.floatCard2 {
+  bottom: 15%;
+  right: -20px;
+  animation: popIn 0.6s 1s ease both, floatBobAlt 6s 2s ease-in-out infinite;
+}
+
+// ─────────────────────────────────────────────
+//  MISSION & VISION SECTION
+// ─────────────────────────────────────────────
+.missionSection {
+  padding: 80px 0;
+  background: $white;
+}
+
+.mvCard {
+  background: $light;
+  border-radius: 24px;
+  padding: 40px;
+  height: 100%;
+  border: 1.5px solid rgba(74, 61, 143, 0.06);
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(74, 61, 143, 0.1);
+    border-color: $green;
+    background: $white;
+  }
+}
+
+.mvIconBox {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: $purple-pale;
+  color: $purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  transition: all 0.3s ease;
+
+  .mvCard:hover & {
+    background: $green;
+    color: white;
+  }
+}
+
+.mvTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: $dark;
+  margin-bottom: 16px;
+}
+
+.mvText {
+  font-size: 1.05rem;
+  color: $mid;
+  line-height: 1.7;
+  margin: 0;
+}
+
+// ─────────────────────────────────────────────
+//  CORE VALUES SECTION
+// ─────────────────────────────────────────────
+.valuesSection {
+  padding: 80px 0;
+  background: $light;
+}
+
+.sectionBadge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: $green;
+  background: $green-pale;
+  padding: 5px 15px;
+  border-radius: 30px;
+  margin-bottom: 15px;
+}
+
+.sectionTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: $dark;
+  margin-bottom: 15px;
+  line-height: 1.2;
+}
+
+.sectionSubtitle {
+  font-size: 1.1rem;
+  color: $mid;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.valueCard {
+  background: $white;
+  border-radius: 20px;
+  padding: 30px 24px;
+  text-align: center;
+  border: 1.5px solid rgba(74, 61, 143, 0.06);
+  box-shadow: 0 10px 30px rgba(74, 61, 143, 0.04);
+  transition: all 0.3s ease;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(74, 61, 143, 0.1);
+    border-color: $green;
+
+    .valueIcon {
+      transform: scale(1.1) rotate(5deg);
+      background: $green;
+      color: white;
+    }
+  }
+}
+
+.valueIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: $purple-pale;
+  color: $purple;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  transition: all 0.3s ease;
+}
+
+.valueTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: $dark;
+  margin-bottom: 12px;
+}
+
+.valueDesc {
+  font-size: 0.95rem;
+  color: $mid;
+  line-height: 1.6;
+  margin: 0;
+}
+
+// ─────────────────────────────────────────────
+//  STATS BANNER
+// ─────────────────────────────────────────────
+.statsBanner {
+  background: linear-gradient(135deg, $purple 0%, $purple-light 100%);
+  padding: 80px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.statItem {
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.statNumber {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 8px;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.statLabel {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: 0.9;
+  letter-spacing: 0.5px;
+}
+
+.statsDeco1 {
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  animation: spinSlow 15s linear infinite;
+  z-index: 1;
+}
+
+.statsDeco2 {
+  position: absolute;
+  bottom: 10%;
+  right: 5%;
+  animation: floatBob 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+// ─────────────────────────────────────────────
+//  CTA SECTION
+// ─────────────────────────────────────────────
+.ctaSection {
+  padding: 80px 0;
+  background: $white;
+}
+
+.ctaBanner {
+  background: linear-gradient(135deg, $purple 0%, $green 100%);
+  border-radius: 40px;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 60px rgba(74, 61, 143, 0.3);
+}
+
+.ctaTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: white;
+  margin-bottom: 15px;
+  line-height: 1.2;
+  position: relative;
+  z-index: 2;
+}
+
+.ctaText {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.9);
+  position: relative;
+  z-index: 2;
+}
+
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  background: white;
+  color: $purple;
+  text-decoration: none;
+  padding: 18px 35px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+
+  &:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    gap: 20px;
+    color: $purple;
+  }
+}
+
+.ctaDeco1,
+.ctaDeco2 {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ctaDeco1 {
+  bottom: 20px;
+  left: 20px;
+  animation: floatBob 6s ease-in-out infinite;
+}
+
+.ctaDeco2 {
+  top: 20px;
+  right: 20px;
+  animation: spinSlow 20s linear infinite;
+}
+
+// ─────────────────────────────────────────────
+//  RESPONSIVE ADJUSTMENTS
+// ─────────────────────────────────────────────
+@media (max-width: 992px) {
+  .sectionTitle { font-size: 2rem; }
+  .statNumber { font-size: 2.5rem; }
+  .ctaBanner { padding: 40px; text-align: center; }
+  .ctaTitle { font-size: 1.8rem; }
+  .floatCard { display: none; } // Hide floating cards on tablet/mobile for cleaner look
+}
+
+@media (max-width: 768px) {
+  .heroSection { padding: 100px 0 60px; }
+  .missionSection, .valuesSection, .ctaSection { padding: 60px 0; }
+  .sectionTitle { font-size: 1.8rem; }
+  .mvCard { padding: 30px 24px; }
+  .ctaBanner { padding: 30px; border-radius: 24px; }
+  .ctaButton { width: 100%; justify-content: center; }
+}

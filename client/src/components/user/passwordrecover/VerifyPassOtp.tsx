@@ -6,17 +6,21 @@ import React, { useState } from 'react';
 import axios from '@/config/axios';
 
 // Redux
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { resetChangeResetPassReq, setResetPassStep } from '@/redux/reducers/userReducer';
 import { useAppDispatch } from '@/redux/store';
 
 // Types
 import { PassChangeReqPropsInterface, VerifyPhoneOrEmailInterface } from '@/types/pages/passwordRecoverinterface';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
 
 function VerifyPassOtp({ resetPassReq, toNextStep, inputChangeHandler }: PassChangeReqPropsInterface) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const {addToast} = useToast();
+
+
   let validationPassed = true;
   const [noValidate, setNoValidate] = useState(true);
 
@@ -25,9 +29,8 @@ function VerifyPassOtp({ resetPassReq, toNextStep, inputChangeHandler }: PassCha
     setNoValidate(false);
     if (validationPassed === false) return null;
 
-    dispatch(resetErrorList());
     if (resetPassReq.phoneoremail === '') {
-      dispatch(setErrorList(['both field must be filled']));
+      addToast('both field must be filled', 'error');
     }
 
     const newObj: VerifyPhoneOrEmailInterface = {
@@ -50,18 +53,16 @@ function VerifyPassOtp({ resetPassReq, toNextStep, inputChangeHandler }: PassCha
       });
       if (response.status === 200 || response.status === 201) {
         dispatch(resetChangeResetPassReq());
-        dispatch(resetErrorList());
+        addToast('Password changed successfully. Please login with your new password.', 'success');
         dispatch(setResetPassStep(1));
         // navigate to next step
         dispatch(toggleLoading(false));
         // navigate('/user/login');
         router.push('/user/login');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
+    } catch (error: unknown) {
+      console.error(error);
+      addToast('An error occurred while changing the password. Please try again.', 'error');
     } finally {
       dispatch(toggleLoading(false));
     }

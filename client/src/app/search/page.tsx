@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react';
 
 // Redux
-import { toggleLoading, setErrorList, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { initialSearchParams, setSearchParams, setSearchUserList, setSearchAllUserList, setRPTotalPage } from '@/redux/reducers/searchReducer';
 import { fetchAllClassTypes, setClasstypeList } from '@/redux/reducers/classtypeReducer';
 import { fetchAllSubjects, setSubjectList } from '@/redux/reducers/subjectReducer';
@@ -23,11 +23,13 @@ import Loader from '@/components/elements/Loader';
 import axios from '@/config/axios';
 import { UserRoleEnum } from '@/types/enums';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
 
 // Page component
 function SearchIndex() {
   let isMounted = false;
   const router = useRouter();
+  const { addToast } = useToast();
 
   // Hooks
   const dispatch = useAppDispatch();
@@ -52,11 +54,9 @@ function SearchIndex() {
         dispatch(setSearchUserList(displayableItems));
         dispatch(setRPTotalPage(Math.ceil(response.data.teachers.length / rpTotal)));
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
+    } catch (error: unknown) {
+      console.error(error);
+      addToast('An error occurred while fetching search results', 'error');
     } finally {
       dispatch(toggleLoading(false));
     }
@@ -72,23 +72,18 @@ function SearchIndex() {
         if (searchData) {
           const searchParsedData: SearchParamsInterface = JSON.parse(searchData);
           // Search params validation
-          dispatch(resetErrorList());
-          const errList = [];
+
           if (!searchParsedData.TuitionmId) {
-            errList.push('You must need to select a tuition medium');
+            addToast('You must need to select a tuition medium', 'error');
           }
           if (!searchParsedData.ClassTypeId) {
-            errList.push('You must need to select a class');
+            addToast('You must need to select a class', 'error');
           }
           if (!searchParsedData.SubjectId) {
-            errList.push('You must need to select a subject');
+            addToast('You must need to select a subject', 'error');
           }
-          if (errList.length > 0) {
-            dispatch(setErrorList(errList));
-          }
+
           dispatch(setSearchParams(searchParsedData));
-        } else {
-          dispatch(setErrorList(['You must need to select a tuition medium', 'You must need to select a class', 'You must need to select a subject']));
         }
 
         (async () => {

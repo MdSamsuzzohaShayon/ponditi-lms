@@ -15,7 +15,6 @@ import axios from '@/config/axios';
 import { types, GOOGLE_PLACE_API_KEY, libraries } from '@/config/keys';
 
 // Redux
-import { resetErrorList, setErrorList } from '@/redux/reducers/elementsSlice';
 import {
   setSearchParams,
   setSearchAllUserList,
@@ -37,18 +36,18 @@ import MessageList from '../elements/MessageList';
 import { SearchFormPropsInterface } from '@/types/pages/searchPageInterface';
 import { SearchParamsInterface } from '@/types/redux/searchInterface';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 const { ANY } = types;
 
 // Making a search form component
 function SearchForm({ fromHome }: SearchFormPropsInterface) {
   const defaultTuitionStyle = { id: 0, type: ANY, text: 'Any Style' };
-  const defaultMedium = { id: 0, name: 'Select a medium', createdAt: '', updatedAt: '' };
-  const defaultClass = { id: 0, name: 'Select a class', createdAt: '', updatedAt: '' };
-  const defaultSubject = { id: 0, name: 'Select a subject', createdAt: '', updatedAt: '' };
 
 
   const router = useRouter();
+  const {addToast} = useToast();
 
   // Hooks
   const { isLoaded } = useJsApiLoader({
@@ -94,14 +93,14 @@ function SearchForm({ fromHome }: SearchFormPropsInterface) {
         // rpTotalPage: 1,
         dispatch(setRPTotalPage(Math.ceil(response.data.teachers.length / rpTotal)));
       } else if (response.status === 204) {
-        dispatch(setErrorList(['No teacher found']));
+        addToast('No teacher found', 'error');
         dispatch(resetSearchUserList());
       }
-    } catch (error: any) {
-      console.log(error);
+    } catch (error: unknown) {
+      console.error(error);
       window.localStorage.removeItem('search');
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while searching for teachers.", 'error');
       }
     }
   };
@@ -110,15 +109,12 @@ function SearchForm({ fromHome }: SearchFormPropsInterface) {
    * @submit form event to redirect to /search page
    */
   const searchSubmitHandler = (sshe: React.FormEvent) => {
-    // console.log(sshe);
-    
     sshe.preventDefault();
-    dispatch(resetErrorList());
 
     if (!searchParams.SubjectId || !searchParams.ClassTypeId || !searchParams.TuitionmId) {
-      return dispatch(setErrorList(['Required fields can not be empty']));
+      addToast('Required fields can not be empty', 'error');
+      return;
     }
-    dispatch(resetErrorList());
     window.localStorage.setItem('search', JSON.stringify(searchParams));
     return router.push('/search');
   };

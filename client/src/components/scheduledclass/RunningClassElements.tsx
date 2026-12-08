@@ -11,7 +11,7 @@ import axios from '@/config/axios';
 // Redux
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { fetchSingleScheduledClass, setUpdateScheduledClass } from '@/redux/reducers/scheduledclassReducer';
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { resetAuthUserInfo } from '@/redux/reducers/userReducer';
 
 // Types
@@ -21,15 +21,17 @@ import { RunningClassElementsPropsIn } from '@/types/pages/scheduledclassInterfa
 // Socket
 import { useSocket } from '@/lib/ThemeProvider';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 function RunningClassElements({ singleScheduledClass, authUserInfo, scheduledclassId }: RunningClassElementsPropsIn) {
   const dispatch = useAppDispatch();
   // Socket - Use socket from context
   const socket = useSocket(); // useContext
   const router = useRouter();
+  const { addToast } = useToast();
 
 
-  const generateBill = useAppSelector((state) => state.scheduledclass.generateBill);
   const updateScheduledClass = useAppSelector((state) => state.scheduledclass.updateScheduledClass);
 
   // console.log(authUserInfo.role === UserRoleEnum.TEACHER, singleScheduledClass.status === StatusEnum.START_CLASS);
@@ -44,18 +46,17 @@ function RunningClassElements({ singleScheduledClass, authUserInfo, scheduledcla
       dispatch(toggleLoading(true));
       const response = await axios.put(`/scheduledclass/finishclass/${scheduledclassId}`);
       if (response.status === 202) {
-        dispatch(resetErrorList());
+        addToast('Class finished successfully', 'success');
         const newDataObj = { receiverId: authUserInfo.id, senderId: singleScheduledClass.senderId };
-        console.log("Scoket - ",newDataObj);
         await socket?.emit('update-notification-from-client', newDataObj);
         if (scheduledclassId) await dispatch(fetchSingleScheduledClass(scheduledclassId));
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while finishing the class.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
@@ -68,25 +69,26 @@ function RunningClassElements({ singleScheduledClass, authUserInfo, scheduledcla
    * ================================================================================================
    * SUBMIT OR ADD MEET LINK
    */
-  const addMeetLinkHandler = async (amle: React.FormEvent<HTMLFormElement>) => {
+  const addMeetLinkHandler = async (amle: React.SyntheticEvent<HTMLFormElement>) => {
     amle.preventDefault();
     try {
       if (!updateScheduledClass.meetlink) {
-        return dispatch(setErrorList(['Fill all input field']));
+        addToast('You must put meet link', 'error');
+        return;
       }
       const response = await axios.put(`/scheduledclass/update/${scheduledclassId}`, { meetlink: updateScheduledClass.meetlink });
       if (response.status === 202) {
-        dispatch(dispatch(resetErrorList()));
+        addToast('Meet link updated successfully', 'success');
         if (scheduledclassId) await dispatch(fetchSingleScheduledClass(scheduledclassId));
         // @ts-ignore
         amle.target.reset();
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while updating the meet link.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
@@ -113,8 +115,8 @@ function RunningClassElements({ singleScheduledClass, authUserInfo, scheduledcla
             <Link href={singleScheduledClass.meetlink} target="_blank">
               Join
             </Link>
-          </button>) }
-          
+          </button>)}
+
         </div>
       )}
 

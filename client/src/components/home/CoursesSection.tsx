@@ -48,7 +48,7 @@ export default function CoursesSection(): React.ReactElement {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.key}
-                className={`${s.tabButton} ${activeTab === tab.key ? s.tabButtonActive : ''}`}
+                className={`btn ${activeTab === tab.key ? 'btn--primary' : 'btn--secondary'}`}
                 onClick={() => handleTabChange(tab.key)}
               >
                 {tab.label}
@@ -64,7 +64,7 @@ export default function CoursesSection(): React.ReactElement {
           ))}
         </div>
         <div className="text-center mt-5">
-          <a href="#" className={s.viewAllBtn}>
+          <a href="#" className="btn btn--outline">
             View All Courses
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2}>
               <line x1={3} y1={8} x2={13} y2={8} />

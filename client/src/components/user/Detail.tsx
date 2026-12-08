@@ -1,3 +1,5 @@
+'use client'
+
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -9,6 +11,7 @@
 // React and next import
 import Link from 'next/link';
 import React, { useRef } from 'react';
+import { useRouter } from 'next/navigation';
 
 // config and utils
 import { scheduledclassStatus, AWS_S3_URL } from '@/config/keys';
@@ -16,10 +19,20 @@ import { locationSelection } from '@/utils/helper';
 import axios from '@/config/axios';
 
 // redux
-import { setUpdatePart, setCurrentUser, setUpdateUser, resetUpdateUser } from '@/redux/reducers/userReducer';
-import { setErrorList, toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
+import {
+  setUpdatePart,
+  setCurrentUser,
+  setUpdateUser,
+  resetUpdateUser,
+} from '@/redux/reducers/userReducer';
+import {
+  toggleLoading,
+} from '@/redux/reducers/elementsSlice';
 import { setSelectedTuitionm } from '@/redux/reducers/tuitionmReducer';
-import { setSelectedClasstype, setDisplayClassType } from '@/redux/reducers/classtypeReducer';
+import {
+  setSelectedClasstype,
+  setDisplayClassType,
+} from '@/redux/reducers/classtypeReducer';
 import { setSelectedSubject, setDisplaySubject } from '@/redux/reducers/subjectReducer';
 import { setInitializeSchedule } from '@/redux/reducers/scheduledclassReducer';
 import { useAppSelector, useAppDispatch } from '@/redux/store';
@@ -31,18 +44,19 @@ import { ETuitionStyle, UserRoleEnum } from '@/types/enums';
 
 // Components
 import MakeStar from '../elements/MakeStar';
-import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
-// destructure
+
+
 const { PENDING } = scheduledclassStatus;
 
-function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
-  // initialize hooks
+function Detail({ userDetail, update, search, userId, styles }: DetailPropsInterface) {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const {addToast} = useToast();
   const imageInputEl = useRef<HTMLInputElement>(null);
 
-  // get state from redux
   const userSubjects = useAppSelector((state) => state.user.userSubjects);
   const authUserInfo = useAppSelector((state) => state.user.authUserInfo);
   const userExamList = useAppSelector((state) => state.user.userExamList);
@@ -53,15 +67,16 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
   const classtypeList = useAppSelector((state) => state.classtype.classtypeList);
   const subjectList = useAppSelector((state) => state.subject.subjectList);
 
+  /* ────────── handlers — unchanged ────────── */
+
   const editPartToUpdateHandler = (epse: React.SyntheticEvent, partNum: number) => {
     epse.preventDefault();
-    // selectPart / set part
     dispatch(setUpdatePart(partNum));
 
     if (partNum === 1) {
       dispatch(setDisplayClassType(true));
       dispatch(setDisplaySubject(true));
-      
+
       // @ts-ignore
       dispatch(setSelectedTuitionm(userTuitionmList.map((ut) => ut.id)));
       // @ts-ignore
@@ -80,9 +95,6 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
       );
     }
     window.localStorage.setItem('updatePart', partNum.toString());
-    // redirect
-    // /?userId=${userDetail.id}`
-    // if(userId)router.push({ pathname: '/user/update', query: { userId } });
     router.push(`/user/update/?userId=${userId}`);
   };
 
@@ -90,11 +102,6 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
     see.preventDefault();
     console.log('not able to set star', selectedStar);
   };
-
-  // handleFileSelect = (e) => {
-  //   e.preventDefault();
-  //   fileSelector.click();
-  // }
 
   const uploadImageHandler = () => {
     if (imageInputEl.current) {
@@ -104,54 +111,59 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
 
   const fileInputChangeHandler = async (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
-    if(!imageInputEl?.current?.files){
-      console.warn("No file has been uploaded!");
+    if (!imageInputEl?.current?.files) {
+      console.warn('No file has been uploaded!');
       return;
     }
-    // console.log('Upload a file');
     const fileExist = imageInputEl.current.files[0];
     if (fileExist) {
-      // File can be uploaded
       if (fileExist.size / 8000 > 8000) {
-        // fileInputElement.current.value = 0;
         e.target.value = '';
-        return dispatch(setErrorList(['You must upload a file with less than 1 mega byte in size']));
+        addToast('You must upload a file with less than 1 mega byte in size', 'error');
+        return;
       }
 
-      if (fileExist.type !== 'image/jpeg' && fileExist.type !== 'image/png' && fileExist.type !== 'image/jpg' && fileExist.type !== 'image/gif') {
+      if (
+        fileExist.type !== 'image/jpeg' &&
+        fileExist.type !== 'image/png' &&
+        fileExist.type !== 'image/jpg' &&
+        fileExist.type !== 'image/gif'
+      ) {
         e.target.value = '';
-        return dispatch(setErrorList(['Invalid file type, please use jpg or png file type']));
+        addToast('Invalid file type, please use jpg or png file type', 'error');
+        return;
       }
 
-      // File validation succeed. now upload the file
       const formData = new FormData();
       e.preventDefault();
-      // const fileExist = fileInputElement.current.files[0];
-      // console.log(fileExist);
       if (fileExist) {
         await formData.set('image', fileExist);
         try {
           dispatch(toggleLoading(true));
           const controller = new AbortController();
-          const options = {
-            signal: controller.signal,
-          };
+          const options = { signal: controller.signal };
 
-          const response = await axios.put(`/user/updateimage/${authUserInfo.id}`, formData, options);
+          const response = await axios.put(
+            `/user/updateimage/${authUserInfo.id}`,
+            formData,
+            options,
+          );
           controller.abort();
-          if (response.status === 202 || response.status === 201 || response.status === 200) {
-            // console.log(response);
-            // window.localStorage.removeItem('updatePart');
+          if (
+            response.status === 202 ||
+            response.status === 201 ||
+            response.status === 200
+          ) {
             dispatch(setCurrentUser({ image: response.data.image }));
-            dispatch(resetErrorList());
+            addToast('Image updated successfully', 'success');
             router.push('/user/dashboard');
           }
-        } catch (error: any) {
-          console.log(error);
-          if (error?.response?.data?.msg) {
-            dispatch(setErrorList([error.response.data.msg]));
+        } catch (error: unknown) {
+          console.error(error);
+          if ((error as TError)?.response?.data?.msg) {
+            addToast((error as TError)?.response?.data?.msg || "An error occurred while updating the image. Please try again.", 'error');
           }
-          if (error?.response?.status === 401 || error?.response?.status === 405) {
+          if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
             window.localStorage.removeItem('user');
             router.push('/user/login');
           }
@@ -160,22 +172,19 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
         }
       }
     }
-    return null;
   };
 
   const headToSendRequestHandler = (htsre: React.SyntheticEvent) => {
     htsre.preventDefault();
-    // Under dev
 
     if (!authUserInfo.id) {
       return router.push(`/user/register`);
     }
 
     const receiverId = userId;
-    // return Router.push('/development');
-    // eslint-disable-next-line no-unreachable
-    const classAndSubject: ClassAndSubjectInterface = { receiverId: parseInt(String(receiverId), 10) };
-    // console.log(classtypeList);
+    const classAndSubject: ClassAndSubjectInterface = {
+      receiverId: parseInt(String(receiverId), 10),
+    };
     if (searchParams.ClassTypeId === 0 || searchParams.ClassTypeId === null) {
       classAndSubject.ClassTypeId = classtypeList[1].id;
     } else {
@@ -187,48 +196,49 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
       classAndSubject.SubjectId = searchParams.SubjectId;
     }
     let tutionplace: string | null = ETuitionStyle.ONLINE;
-    if (searchParams.tutionplace !== '' && searchParams.tutionplace !== ETuitionStyle.ANY) {
+    if (
+      searchParams.tutionplace !== '' &&
+      searchParams.tutionplace !== ETuitionStyle.ANY
+    ) {
       tutionplace = searchParams?.tutionplace || null;
     }
-    // console.log(classAndSubject);
     dispatch(setInitializeSchedule({ ...classAndSubject, tutionplace }));
     const searchData: string | null = window.localStorage.getItem('search');
     if (searchData) {
       const searchParsedData = JSON.parse(searchData);
       const newSearch = { ...searchParsedData, ...classAndSubject };
-      // console.log(newSearch);
       window.localStorage.setItem('search', JSON.stringify(newSearch));
       router.push(`/search/request/?receiverId=${receiverId}`);
     }
     return null;
   };
 
-  const toggleUserAvailableHandler = async (tuae: React.SyntheticEvent, isAvailable: boolean) => {
+  const toggleUserAvailableHandler = async (
+    tuae: React.SyntheticEvent,
+    isAvailable: boolean,
+  ) => {
     tuae.preventDefault();
     try {
       dispatch(toggleLoading(true));
-      const options = {
-        headers: { 'Content-Type': 'application/json' },
-      };
-
+      const options = { headers: { 'Content-Type': 'application/json' } };
       const userObj = { isAvailable };
-
-      //   console.log(currentUser);
       const response = await axios.put(`/user/update/${userId}`, userObj, options);
-      if (response.status === 202 || response.status === 201 || response.status === 200) {
-        // console.log(response);
+      if (
+        response.status === 202 ||
+        response.status === 201 ||
+        response.status === 200
+      ) {
         window.localStorage.removeItem('updatePart');
         dispatch(setCurrentUser(userObj));
         dispatch(resetUpdateUser());
-        dispatch(resetErrorList());
         router.push('/user/dashboard');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while updating the availability. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/user/login');
       }
@@ -237,348 +247,438 @@ function Detail({ userDetail, update, search, userId }: DetailPropsInterface) {
     }
   };
 
+  /* ────────── render ────────── */
+
   return (
-    <div className="Detail">
+    <div className={styles.detail}>
       {userDetail && (
         <>
-          <div className="row">
-            <div className="col-12 d-flex justify-content-center align-items-center flex-column mt-4">
-              {userDetail.name && (
-                <div className="text-center">
-                  <h1 className="h1 text-uppercase mb-0">{userDetail.name}</h1>
-                  {userDetail?.role === UserRoleEnum.TEACHER && userDetail.experience && <p className="p-0 mb-3">{userDetail.experience} years Experience</p>}
-                </div>
-              )}
-              <div className="shadow rounded-circle profile-image-wrapper position-relative mb-3">
-                {/* https://ponditistorage.s3.ap-southeast-1.amazonaws.com/ramos.jpg-42-image.jpg */}
+          {/* ═══════════ PROFILE HERO ═══════════ */}
+          <section className={styles.profileCard}>
+            <div className={styles.avatarWrap}>
+              <div className={styles.avatarRing}>
                 <img
-                  src={userDetail.image ? `${AWS_S3_URL}/${userDetail.image}` : '/img/default-img.jpg'}
-                  className="profile-img rounded-circle position-absolute"
-                  alt=""
+                  src={
+                    userDetail.image
+                      ? `${AWS_S3_URL}/${userDetail.image}`
+                      : '/img/default-img.jpg'
+                  }
+                  className={styles.avatar}
+                  alt={userDetail.name || 'Profile'}
                 />
-                {(authUserInfo.role === UserRoleEnum.STUDENT || authUserInfo.role === UserRoleEnum.TEACHER) && (
-                  <div className="btn btn-dark rounded-circle upload-btn position-absolute" onClick={uploadImageHandler}>
-                    <img src="/icons/camera.svg" className="upload-img position-absolute" alt="" />
-                    <input type="file" className="d-none" ref={imageInputEl} onChange={fileInputChangeHandler} />
-                  </div>
-                )}
               </div>
+              {(authUserInfo.role === UserRoleEnum.STUDENT ||
+                authUserInfo.role === UserRoleEnum.TEACHER) && (
+                <button
+                  type="button"
+                  className={styles.uploadBtn}
+                  onClick={uploadImageHandler}
+                  aria-label="Upload profile image"
+                >
+                  <img src="/icons/camera.svg" className={styles.uploadIcon} alt="" />
+                  <input
+                    type="file"
+                    className="d-none"
+                    ref={imageInputEl}
+                    onChange={fileInputChangeHandler}
+                  />
+                </button>
+              )}
             </div>
-            {/* UPDATE ACTIVE STATUS START  */}
+
+            <div className={styles.profileInfo}>
+              <div className={styles.roleBadge}>
+                {userDetail.role === UserRoleEnum.TEACHER
+                  ? '🎓 Tutor'
+                  : userDetail.role === UserRoleEnum.STUDENT
+                  ? '📚 Student'
+                  : '⚙️ Administrator'}
+              </div>
+              <h1 className={styles.profileName}>{userDetail.name}</h1>
+              {userDetail.role === UserRoleEnum.TEACHER && userDetail.experience && (
+                <p className={styles.profileMeta}>
+                  💼 {userDetail.experience} years experience
+                </p>
+              )}
+              {userDetail.presentaddress && (
+                <p className={styles.profileMeta}>
+                  <img src="/icons/location.svg" alt="" className={styles.metaIcon} />
+                  {userDetail.presentaddress.split('(')[0]}
+                </p>
+              )}
+            </div>
+
             {update && userDetail?.role === UserRoleEnum.TEACHER && (
-              <div className="col-12 d-flex justify-content-center align-items-center flex-column">
-                <div className="btn-group border border-primary" role="group" aria-label="Basic example">
-                  <button type="button" onClick={(e) => toggleUserAvailableHandler(e, true)} className={userDetail.isAvailable ? 'btn btn-primary' : 'btn btn-light'}>
+              <div className={styles.statusToggleWrap}>
+                <p className={styles.statusLabel}>Availability</p>
+                <div className={styles.statusToggle}>
+                  <button
+                    type="button"
+                    onClick={(e) => toggleUserAvailableHandler(e, true)}
+                    className={`${styles.statusBtn} ${
+                      userDetail.isAvailable ? styles.statusOnActive : ''
+                    }`}
+                  >
                     On
                   </button>
                   <button
                     type="button"
                     onClick={(e) => toggleUserAvailableHandler(e, false)}
-                    className={userDetail.isAvailable === false ? 'btn btn-primary' : 'btn btn-light'}
+                    className={`${styles.statusBtn} ${
+                      userDetail.isAvailable === false ? styles.statusOffActive : ''
+                    }`}
                   >
                     Off
                   </button>
                 </div>
               </div>
             )}
-            {/* UPDATE ACTIVE STATUS END  */}
-          </div>
-          {/* SEND REQUEST & CHAT START  */}
-          {search && authUserInfo.role !== UserRoleEnum.TEACHER && (
-            <div className="row position-sticky top-0 mb-3">
-              <div className="btn-group" role="group" aria-label="Basic example">
-                <button type="button" className="btn btn-primary" onClick={(htsre) => headToSendRequestHandler(htsre)}>
-                  Send Request
-                </button>
-                <button className="btn btn-danger" type="button">
-                  <Link href={!authUserInfo.id ? `/user/register` : `/user/chat/?receiverId=${userId}`}>Chat</Link>
-                </button>
+          </section>
+
+          {/* ═══════════ PENDING REVIEW ALERT ═══════════ */}
+          {userDetail?.role && userDetail.isActive === PENDING && (
+            <div className={styles.alertWarning}>
+              <span className={styles.alertIcon}>⚠️</span>
+              <div>
+                <p className={styles.alertTitle}>Profile under review</p>
+                <p className={styles.alertText}>
+                  Your profile is under surveillance. Once all information is
+                  verified, you&apos;ll be available in search results.
+                </p>
               </div>
             </div>
           )}
-          {/* SEND REQUEST & CHAT END  */}
 
-          {/* PRESENT ADDRESS START  */}
-          <div className="row">
-            <div className="col">
-              {userDetail.presentaddress && (
-                <>
-                  <div className="d-flex">
-                    <span className="location-icon mx-2">
-                      <img src="/icons/location.svg" alt="" />
-                    </span>
-                    <p>{userDetail.presentaddress}</p>
-                  </div>
-                  <p>{userDetail?.role}</p>
-                  <p>
-                    {userDetail?.role && userDetail.isActive === PENDING && (
-                      <div className="alert alert-danger">
-                        This profile is under survullence. If your informations assure that all informations is currect you will be verified and available in search
-                        result
-                      </div>
-                    )}
-                  </p>
-                </>
-              )}
+          {/* ═══════════ ACTION BUTTONS ═══════════ */}
+          {search && authUserInfo.role !== UserRoleEnum.TEACHER && (
+            <div className={styles.actionRow}>
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                onClick={(htsre) => headToSendRequestHandler(htsre)}
+              >
+                Send Request
+              </button>
+              <Link
+                href={
+                  !authUserInfo.id
+                    ? `/user/register`
+                    : `/user/chat/?receiverId=${userId}`
+                }
+                className={styles.btnSecondary}
+              >
+                💬 Chat
+              </Link>
             </div>
-          </div>
-          {/* PRESENT ADDRESS END  */}
+          )}
 
-          {/* personal detail start  */}
-          <div className="row  mb-3 pb-3">
-            <div className="heading d-flex justify-content-between align-items-center row pb-3">
-              <h3 className="h5 w-fit">Personal Detail</h3>
+          {/* ═══════════ PERSONAL DETAIL ═══════════ */}
+          <section className={styles.infoCard}>
+            <header className={styles.sectionHeader}>
+              <div className={styles.sectionTitle}>
+                <span className={styles.sectionIcon}>👤</span>
+                <h2>Personal Detail</h2>
+              </div>
               {update && (
-                <button className="btn btn-primary w-fit" type="button" onClick={(epse) => editPartToUpdateHandler(epse, 2)}>
+                <button
+                  className={styles.btnGhost}
+                  type="button"
+                  onClick={(epse) => editPartToUpdateHandler(epse, 2)}
+                >
                   Edit
                 </button>
               )}
-            </div>
-            <hr />
-            <div className="body-content row">
-              <div className="row  mb-1">
-                <div className="col-md-6">Name</div>
-                <div className="col-md-6">
-                  <p className="text-capitalize fw-semibold">{userDetail.name}</p>
-                </div>
+            </header>
+
+            <div className={styles.infoGrid}>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>Name</span>
+                <span className={styles.infoValue}>{userDetail.name}</span>
               </div>
-              <div className="row  mb-1">
-                <div className="col-md-6">Email</div>
-                <div className="col-md-6">
-                  <p className="fw-semibold">{userDetail?.email}</p>
-                </div>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>Email</span>
+                <span className={styles.infoValue}>{userDetail?.email || '—'}</span>
               </div>
-              <div className="row  mb-1">
-                <div className="col-md-6">District</div>
-                <div className="col-md-6">
-                  <p className="fw-semibold">{userDetail.district && userDetail.district[0].toUpperCase() + userDetail.district.slice(1)}</p>
-                </div>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>District</span>
+                <span className={styles.infoValue}>
+                  {userDetail.district
+                    ? userDetail.district[0].toUpperCase() +
+                      userDetail.district.slice(1)
+                    : '—'}
+                </span>
               </div>
-              <div className="row  mb-1">
-                <div className="col-md-6">Present address</div>
-                <div className="col-md-6">
-                  <p className="fw-semibold">{userDetail.presentaddress && userDetail.presentaddress.split('(')[0]}</p>
-                </div>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>Present address</span>
+                <span className={styles.infoValue}>
+                  {userDetail.presentaddress
+                    ? userDetail.presentaddress.split('(')[0]
+                    : '—'}
+                </span>
               </div>
-              <div className="row  mb-1">
-                <div className="col-md-6">Gender</div>
-                <div className="col-md-6">
-                  <p className="fw-semibold">{userDetail.gender}</p>
-                </div>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>Gender</span>
+                <span className={styles.infoValue}>
+                  {userDetail.gender || '—'}
+                </span>
               </div>
+              <div className={styles.infoRow}>
+                <span className={styles.infoLabel}>NID</span>
+                <span className={styles.infoValue}>
+                  {userDetail.id_proof && userDetail.id_proof !== ''
+                    ? 'Uploaded'
+                    : 'Not uploaded'}
+                </span>
+              </div>
+
+              {/* Admin-only NID image */}
               {authUserInfo.role === UserRoleEnum.ADMIN && (
-                <div className="row  mb-1">
-                  <div className="col-md-6">NID</div>
-                  <div className="col-md-6">{userDetail.id_proof && <img src={`${AWS_S3_URL}/${userDetail.id_proof}`} />}</div>
+                <div className={`${styles.infoRow} ${styles.infoRowWide}`}>
+                  <span className={styles.infoLabel}>NID Image</span>
+                  <span className={styles.infoValue}>
+                    {userDetail.id_proof ? (
+                      <img
+                        src={`${AWS_S3_URL}/${userDetail.id_proof}`}
+                        alt="NID"
+                        className={styles.nidImage}
+                      />
+                    ) : (
+                      <span className={styles.infoValueMuted}>—</span>
+                    )}
+                  </span>
                 </div>
               )}
-              <div className="row  mb-1">
-                <div className="col-md-6">NID</div>
-                <div className="col-md-6">
-                  {userDetail.id_proof && userDetail.id_proof !== '' ? <p className="fw-semibold">Uploaded</p> : <p className="fw-semibold">Not Uploaded</p>}
-                </div>
-              </div>
             </div>
-          </div>
-          {/* personal detail end  */}
+          </section>
 
-          {/* tution detail start  */}
+          {/* ═══════════ TUITION DETAIL (tutor only) ═══════════ */}
           {userDetail?.role === UserRoleEnum.TEACHER && (
-            <div className="row  mb-3 pb-3">
-              <div className="heading d-flex justify-content-between align-items-center row pb-3">
-                <h3 className="h5 w-fit">Tution Detail</h3>
+            <section className={styles.infoCard}>
+              <header className={styles.sectionHeader}>
+                <div className={styles.sectionTitle}>
+                  <span className={styles.sectionIcon}>💰</span>
+                  <h2>Tuition Detail</h2>
+                </div>
                 {update && (
-                  <button className="btn btn-primary w-fit" type="button" onClick={(epse) => editPartToUpdateHandler(epse, 3)}>
+                  <button
+                    className={styles.btnGhost}
+                    type="button"
+                    onClick={(epse) => editPartToUpdateHandler(epse, 3)}
+                  >
                     Edit
                   </button>
                 )}
-              </div>
-              <hr />
-              <div className="body-content row">
-                {userDetail?.role ===  UserRoleEnum.TEACHER && (
-                  <div className="row  mb-1">
-                    <div className="col-md-6">Per Hour Rate</div>
-                    <div className="table-responsive">
-                      <table className="table border">
-                        <thead>
-                          <tr>
-                            {userDetail.ol_rate && <th> Online (Tk)</th>}
-                            {userDetail.sl_rate && <th> Student&apos;s Location (Tk)</th>}
-                            {userDetail.tl_rate && <th> Teacher&apos;s Location (Tk)</th>}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            {userDetail.ol_rate && <td> {userDetail.ol_rate}</td>}
-                            {userDetail.sl_rate && <td> {userDetail.sl_rate}</td>}
-                            {userDetail.tl_rate && <td> {userDetail.tl_rate}</td>}
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                    {/* <div className="col-md-6 d-flex flex-row align-items-center flex-wrap">
-                     {userDetail.ol_rate && <p className="me-2 fw-semibold"> Online - {userDetail.ol_rate}Tk </p>}
-                      {userDetail.tl_rate && <p className="me-2 fw-semibold"> Teacher&apos;s Location - {userDetail.tl_rate}Tk </p>}
-                      {userDetail.sl_rate && <p className="me-2 fw-semibold"> Student&apos;s Location - {userDetail.sl_rate}Tk </p>}
-                    </div> */}
-                  </div>
-                )}
-                {!search && (
-                  <div className="row  mb-1">
-                    <div className="col-md-6">Available Status</div>
-                    <div className="col-md-6">
-                      <p className="fw-semibold">{userDetail?.isAvailable ? 'Available' : 'Not Available'}</p>
-                    </div>
-                  </div>
-                )}
+              </header>
 
-                <div className="row  mb-1">
-                  <div className="col-md-6">Tution Place</div>
-                  <div className="col-md-6">
-                    <p className="fw-semibold">
-                      {locationSelection(userDetail.tutionplace).map((loc, locI) => (locI + 1 !== locationSelection(userDetail.tutionplace).length ? `${loc}, ` : loc))}
-                    </p>
+              {(userDetail.ol_rate ||
+                userDetail.sl_rate ||
+                userDetail.tl_rate) && (
+                <div className={styles.rateTableWrap}>
+                  <table className={styles.rateTable}>
+                    <thead>
+                      <tr>
+                        {userDetail.ol_rate && <th>Online (Tk)</th>}
+                        {userDetail.sl_rate && <th>Student&apos;s Location (Tk)</th>}
+                        {userDetail.tl_rate && <th>Teacher&apos;s Location (Tk)</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        {userDetail.ol_rate && <td>{userDetail.ol_rate}</td>}
+                        {userDetail.sl_rate && <td>{userDetail.sl_rate}</td>}
+                        {userDetail.tl_rate && <td>{userDetail.tl_rate}</td>}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <div className={styles.infoGrid} style={{ marginTop: '1rem' }}>
+                {!search && (
+                  <div className={styles.infoRow}>
+                    <span className={styles.infoLabel}>Available Status</span>
+                    <span className={styles.infoValue}>
+                      {userDetail?.isAvailable ? 'Available' : 'Not available'}
+                    </span>
                   </div>
+                )}
+                <div className={styles.infoRow}>
+                  <span className={styles.infoLabel}>Tuition Place</span>
+                  <span className={styles.infoValue}>
+                    {locationSelection(userDetail.tutionplace).map((loc, locI) =>
+                      locI + 1 !== locationSelection(userDetail.tutionplace).length
+                        ? `${loc}, `
+                        : loc,
+                    )}
+                  </span>
                 </div>
               </div>
-            </div>
+            </section>
           )}
-          {/* tution detail end  */}
 
-          {/* Subject and class start  */}
-          {(userDetail?.role ===  UserRoleEnum.TEACHER || userDetail?.role ===  UserRoleEnum.STUDENT) && (
-            <div className="row  mb-3 pb-3">
-              <div className="col-12 d-flex justify-content-between row align-items-center my-3">
-                <h3 className="h5 w-fit">{userDetail.role ===  UserRoleEnum.TEACHER ? 'Preffered Subjects' : 'Mediums & Class'}</h3>
+          {/* ═══════════ SUBJECTS & CLASSES ═══════════ */}
+          {(userDetail?.role === UserRoleEnum.TEACHER ||
+            userDetail?.role === UserRoleEnum.STUDENT) && (
+            <section className={styles.infoCard}>
+              <header className={styles.sectionHeader}>
+                <div className={styles.sectionTitle}>
+                  <span className={styles.sectionIcon}>📚</span>
+                  <h2>
+                    {userDetail.role === UserRoleEnum.TEACHER
+                      ? 'Preferred Subjects'
+                      : 'Mediums & Class'}
+                  </h2>
+                </div>
                 {update && (
-                  <button className="btn btn-primary w-fit" type="button" onClick={(epse) => editPartToUpdateHandler(epse, 1)}>
+                  <button
+                    className={styles.btnGhost}
+                    type="button"
+                    onClick={(epse) => editPartToUpdateHandler(epse, 1)}
+                  >
                     Edit
                   </button>
                 )}
-              </div>
-              <hr />
-              <div className="body-content">
-                {userDetail.role ===  UserRoleEnum.TEACHER ? (
-                  <div className="teacher-med-cls-sub row">
-                    {userTuitionmList.length > 0 && (
-                      <div className="col-md-4">
-                        <div>Tuition Medium</div>
-                        <div className="d-flex flex-wrap pe-3">
-                          {userTuitionmList.map((us, usi) => (
-                            // @ts-ignore
-                            <p className="fw-semibold" key={us?.id}>
-                              {/* //@ts-ignore */}
-                              {/* {usi === userTuitionmList.length - 1 ? us.name : `${us.name}, `} &nbsp; // temp */}
-                            </p>
-                          ))}
-                        </div>
+              </header>
+
+              {userDetail.role === UserRoleEnum.TEACHER ? (
+                <div className={styles.subjectColumns}>
+                  {userTuitionmList.length > 0 && (
+                    <div>
+                      <p className={styles.subSectionLabel}>Tuition Medium</p>
+                      <div className={styles.chipGroup}>
+                        {userTuitionmList.map((us) => (
+                          <span className={styles.chip} key={(us as any)?.id}>
+                            {/* @ts-ignore */}
+                            {/* {(us as any).name} // temp */}
+                          </span>
+                        ))}
                       </div>
-                    )}
-                    {userClassTypes.length > 0 && (
-                      <div className="col-md-4">
-                        <div>Classes</div>
-                        <div className="d-flex flex-wrap pe-3">
-                          {userClassTypes.map((uct, ucti) => (
-                            // @ts-ignore
-                            <p className="fw-semibold" key={uct?.id}>
-                              {/* //@ts-ignore */}
-                              {/* {ucti === userClassTypes.length - 1 ? uct.name : `${uct.name}, `} &nbsp; // temp */}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {userSubjects.length > 0 && (
-                      <div className="col-md-4">
-                        <div>Subjects</div>
-                        <div className="d-flex flex-wrap pe-3">
-                          {userSubjects.map((us, usi) => (
-                            // @ts-ignore
-                            <p className="fw-semibold" key={us?.id}>
-                              {/* //@ts-ignore */}
-                              {/* {usi === userSubjects.length - 1 ? us.name : `${us.name}, `} &nbsp; // temp */}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="student-med-cls row">
-                    <div className="col-md-4">
-                      {userTuitionmList[0] && <p className="text-capitalize">Medium: 
-                        {/* {userTuitionmList[0].name} // temp */} 
-                        </p>}
-                      {userClassTypes[0] && <p className="text-capitalize">Class:
-                         {/* {userClassTypes[0].name} // temp */} 
-                         </p>}
                     </div>
-                  </div>
-                )}
-              </div>
-            </div>
+                  )}
+                  {userClassTypes.length > 0 && (
+                    <div>
+                      <p className={styles.subSectionLabel}>Classes</p>
+                      <div className={styles.chipGroup}>
+                        {userClassTypes.map((uct) => (
+                          <span className={styles.chip} key={(uct as any)?.id}>
+                            {/* @ts-ignore */}
+                            {/* {(uct as any).name} // temp */}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {userSubjects.length > 0 && (
+                    <div>
+                      <p className={styles.subSectionLabel}>Subjects</p>
+                      <div className={styles.chipGroup}>
+                        {userSubjects.map((us) => (
+                          <span
+                            className={`${styles.chip} ${styles.chipAccent}`}
+                            key={(us as any)?.id}
+                          >
+                            {/* @ts-ignore */}
+                            {/* {(us as any).name} // temp */}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className={styles.infoGrid}>
+                  {userTuitionmList[0] && (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Medium</span>
+                      <span className={styles.infoValue}>
+                        {/* {userTuitionmList[0].name} // temp */}
+                      </span>
+                    </div>
+                  )}
+                  {userClassTypes[0] && (
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>Class</span>
+                      <span className={styles.infoValue}>
+                        {/* {userClassTypes[0].name} // temp */}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
           )}
-          {/* Subject and class end  */}
 
-          {/* Exam detail start  */}
-          {authUserInfo.id !== null && userDetail.role ===  UserRoleEnum.TEACHER && (
-            <div className="row  mb-3 pb-3">
-              <div className="heading d-flex justify-content-between align-items-center row pb-3">
-                <h3 className="h5 w-fit">Educational Qualification</h3>
+          {/* ═══════════ EDUCATIONAL QUALIFICATION ═══════════ */}
+          {authUserInfo.id !== null && userDetail.role === UserRoleEnum.TEACHER && (
+            <section className={styles.infoCard}>
+              <header className={styles.sectionHeader}>
+                <div className={styles.sectionTitle}>
+                  <span className={styles.sectionIcon}>🎓</span>
+                  <h2>Educational Qualification</h2>
+                </div>
                 {update && (
-                  <button className="btn btn-primary w-fit" type="button" onClick={(epse) => editPartToUpdateHandler(epse, 4)}>
+                  <button
+                    className={styles.btnGhost}
+                    type="button"
+                    onClick={(epse) => editPartToUpdateHandler(epse, 4)}
+                  >
                     Edit
                   </button>
                 )}
-              </div>
-              <hr />
-              <div className="body-content row">
+              </header>
+
+              <div className={styles.examGrid}>
                 {userExamList.map((uel, idx) => (
-                  <div key={idx} className="col-md-4 mb-3">
-                    <div className="card rounded-1">
-                      <div className="card-header">{
-                      // uel.level // temp
-                      }</div>
-                      <div className="card-body">
-                        <p className="card-text">
-                          Major : <span className="fw-semibold">{
-                          // uel?.major // temp
-                          }</span>{' '}
-                        </p>
-                        <p className="card-text">
-                          Institution: <span className="fw-semibold">{
-                          // uel?.institution // temp
-                          }</span>
-                        </p>
-                        <p className="card-text">
-                          {/* Passing Year: <span className="fw-semibold">{uel.running_study ? 'Running' : uel?.passing_year}</span>{' '}  // temp*/}
-                        </p>
+                  <div key={idx} className={styles.examCard}>
+                    <div className={styles.examCardHeader}>
+                      {/* {(uel as any).level} // temp */}
+                    </div>
+                    <div className={styles.examCardBody}>
+                      <div className={styles.examLine}>
+                        <span>Major</span>
+                        <span>{/* {(uel as any)?.major} // temp */}</span>
+                      </div>
+                      <div className={styles.examLine}>
+                        <span>Institution</span>
+                        <span>{/* {(uel as any)?.institution} // temp */}</span>
+                      </div>
+                      <div className={styles.examLine}>
+                        <span>Year</span>
+                        <span>
+                          {/* {(uel as any).running_study
+                            ? 'Running'
+                            : (uel as any)?.passing_year} // temp */}
+                        </span>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           )}
-          {/* Exam detail end  */}
 
-          {/* Feedback start  */}
-          {userDetail.role ===  UserRoleEnum.TEACHER && userReviews.length > 0 && (
-            <div className="row  mb-3 pb-3">
-              <div className="heading d-flex justify-content-between align-items-center row pb-3">
-                <h3 className="h5 w-fit">Feedback</h3>
+          {/* ═══════════ FEEDBACK ═══════════ */}
+          {userDetail.role === UserRoleEnum.TEACHER && userReviews.length > 0 && (
+            <section className={styles.infoCard}>
+              <header className={styles.sectionHeader}>
+                <div className={styles.sectionTitle}>
+                  <span className={styles.sectionIcon}>⭐</span>
+                  <h2>Feedback</h2>
+                </div>
+              </header>
+
+              <div className={styles.reviewList}>
+                {userReviews.map((ur) => (
+                  <div className={styles.reviewItem} key={ur.id}>
+                    <div className={styles.reviewStars}>
+                      <MakeStar limit={ur.stars} setStars={setStars} />
+                    </div>
+                    <p className={styles.reviewComment}>{ur.comment}</p>
+                  </div>
+                ))}
               </div>
-              <hr />
-              <div className="body-content">
-                <ul className="list-group">
-                  {userReviews.map((ur) => (
-                    <li className="list-group-item" key={ur.id}><div className="row"><div className="col-md-3"><MakeStar limit={ur.stars} setStars={setStars} /></div><div className="col-md-9">{ur.comment}</div></div></li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+            </section>
           )}
-          {/* Feedback end  */}
         </>
       )}
     </div>

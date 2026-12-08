@@ -7,12 +7,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from '@/config/axios';
 import MessageList from '@/components/elements/MessageList';
 import Loader from '@/components/elements/Loader';
-import { setErrorList, toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { setSubjectList } from '@/redux/reducers/subjectReducer';
 import SubjectAdd from './SubjectAdd';
 import List from './List';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/redux/store';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types';
+
 
 function SubjectContent() {
   const isMounted = false;
@@ -21,11 +24,11 @@ function SubjectContent() {
 
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const isLoading = useAppSelector((state) => state.elements.isLoading);
   const subjectList = useAppSelector((state) => state.subject.subjectList);
   const classtypeList = useAppSelector((state) => state.classtype.classtypeList);
-  // const subjectList = [];
 
   const togglePartHandler = (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -38,23 +41,20 @@ function SubjectContent() {
     try {
       dispatch(toggleLoading(true));
       if (!subjectId) {
-        return dispatch(setErrorList(['No id found']));
+        addToast('No id found', 'error');
+        return;
       }
       const response = await axios.delete(`/subject/delete/${subjectId}`);
       if (response.status === 200) {
         const newSubjectList = subjectList.filter((ctl) => ctl.id !== subjectId);
         dispatch(setSubjectList(newSubjectList));
-        dispatch(resetErrorList());
+        addToast('Subject deleted successfully', 'success');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
-      }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      addToast('An error occurred while deleting the subject. Please try again.', 'error');
+
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }

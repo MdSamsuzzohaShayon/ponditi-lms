@@ -116,3 +116,13 @@ export interface IColumn<T> {
   /** Cell className override. */
   className?: string;
 }
+
+
+export type TError = unknown & {
+  response?: {
+    status?: number;
+    data?: {
+      msg?: string;
+    };
+  };
+}

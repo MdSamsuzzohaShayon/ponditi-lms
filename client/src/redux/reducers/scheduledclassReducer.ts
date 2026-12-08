@@ -1,7 +1,3 @@
-/* eslint-disable consistent-return */
-/* eslint-disable prefer-destructuring */
-/* eslint-disable no-param-reassign */
-
 // React/Next
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
@@ -15,7 +11,6 @@ import { TimeAMPMEnum, ETuitionStyle, StatusEnum } from '@/types/enums';
 
 // Redux
 import { resetAuthUserInfo } from './userReducer';
-import { setErrorList } from './elementsSlice';
 
 /**
  * ==========================================================================================
@@ -216,36 +211,22 @@ export const fetchAllRequestedSCOU = createAsyncThunk('scheduledclass/allRequest
     const response = await axios.get(`/scheduledclass/member/${userId}`);
     // console.log(response.data);
     return response.data;
-  } catch (error: any) {
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    if (error?.response?.status === 401 || error?.response?.status === 405) {
-      window.localStorage.removeItem('user');
-      dispatch(resetAuthUserInfo());
-      // Router.push('/user/login'); // temp
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 });
+
+
 
 export const fetchSingleScheduledClass = createAsyncThunk('scheduledclass/singleScheduledClass', async (scheduledclassId: number, { dispatch, rejectWithValue }) => {
   try {
     const response = await axios.get(`/scheduledclass/single/${scheduledclassId}`);
     // console.log(response.data);
     return response.data;
-  } catch (error: any) {
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    if (error?.response?.status === 401 || error?.response?.status === 405) {
-      window.localStorage.removeItem('user');
-      dispatch(resetAuthUserInfo());
-      // Router.push('/user/login'); // temp
-    } else if (error?.response?.status === 404) {
-      // Router.push('/user/dashboard'); // temp
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 });
 

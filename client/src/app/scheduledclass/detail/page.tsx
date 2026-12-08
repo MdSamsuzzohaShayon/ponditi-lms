@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 // Redux
 import { useAppSelector, useAppDispatch } from '@/redux/store';
 import { fetchSingleScheduledClass, setAcceptedSCOU, setRequestedSCOU, setRejectedSCOU } from '@/redux/reducers/scheduledclassReducer';
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { resetAuthUserInfo, requestHistorySeen } from '@/redux/reducers/userReducer';
 
 // Components
@@ -28,6 +28,7 @@ import { StatusEnum, UserRoleEnum } from '@/types/enums';
 import { useSocket } from '@/lib/ThemeProvider';
 import { useRouter } from 'next/navigation';
 import { CreatedScheduledClassIn } from '@/types/pages/scheduledclassInterface';
+import { useToast } from '@/lib/ToastProvider';
 
 // Single scheduled class component
 function ScheduledclassIndex() {
@@ -36,6 +37,7 @@ function ScheduledclassIndex() {
   const dispatch = useAppDispatch();
   // Socket - Use socket from context
   const socket = useSocket(); // useContext
+  const {addToast} = useToast(); // useToast
 
   // LOCAL STATE
   const [scheduledclassId, setScheduledclassId] = useState<number | null>(null);
@@ -71,33 +73,6 @@ function ScheduledclassIndex() {
     })();
   }, []);
 
-  /**
-   * ================================================================================================
-   * START A CLASS BY StatusEnum.TEACHER
-   */
-  const startClassHandler = async (sce: React.SyntheticEvent) => {
-    sce.preventDefault();
-    try {
-      const response = await axios.put(`/scheduledclass/start/${scheduledclassId}`);
-      if (response.status === 202) {
-        dispatch(dispatch(resetErrorList()));
-        if (scheduledclassId) await dispatch(fetchSingleScheduledClass(scheduledclassId));
-      }
-      // console.log(response.data);
-      return response.data;
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
-      }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
-        window.localStorage.removeItem('user');
-        dispatch(resetAuthUserInfo());
-        router.push('/user/login');
-      }
-    }
-    return null;
-  };
 
   /**
    * ================================================================================================
@@ -122,7 +97,7 @@ function ScheduledclassIndex() {
     } catch (error: any) {
       console.log(error);
       if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+        addToast(error.response.data.msg, "error");
       }
       if (error?.response?.status === 401 || error?.response?.status === 405) {
         window.localStorage.removeItem('user');
@@ -153,11 +128,8 @@ function ScheduledclassIndex() {
         dispatch(setRequestedSCOU(newRequestedSCOU));
         router.push('/user/requesthistory');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
+    } catch (error: unknown) {
+      console.error(error);
     } finally {
       dispatch(toggleLoading(false));
     }

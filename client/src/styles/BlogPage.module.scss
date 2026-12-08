@@ -1,0 +1,916 @@
+// ─────────────────────────────────────────────
+//  Ponditi  ·  Blog.module.scss
+//  Built on the Ponditi Design System
+//  (tokens from styles/abstracts/_variables.scss,
+//   motion from styles/abstracts/_keyframes.scss)
+// ─────────────────────────────────────────────
+
+@use './abstracts/variables' as *;
+@use './abstracts/keyframes' as *;
+
+// ── Google Fonts (same pairing as HomePage) ──
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cabinet+Grotesk:wght@400;500;700;800&display=swap');
+
+// ── Stagger helpers (same recipe as HomePage) ──
+.d1 { animation-delay: 0.1s !important; }
+.d2 { animation-delay: 0.25s !important; }
+.d3 { animation-delay: 0.4s !important; }
+.d4 { animation-delay: 0.55s !important; }
+.fadeUp { animation: fadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+// ═══════════════════════════════════════════════
+//  SECTION HEADER PATTERN (Badge → Title → Subtitle)
+// ═══════════════════════════════════════════════
+.sectionBadge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: $green;
+  background: $green-pale;
+  padding: 5px 15px;
+  border-radius: 30px;
+  margin-bottom: 15px;
+}
+
+.sectionTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: $dark;
+  margin-bottom: 15px;
+  line-height: 1.2;
+}
+
+.sectionSubtitle {
+  font-size: 1.1rem;
+  color: $mid;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+// Standalone gradient span (works anywhere)
+.highlight {
+  display: inline;
+  background: linear-gradient(135deg, $purple, $green, $purple);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmerText 4s linear infinite;
+}
+
+// ═══════════════════════════════════════════════
+//  HERO  (same backdrop recipe as HomePage hero)
+// ═══════════════════════════════════════════════
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 0 90px;
+  background: linear-gradient(145deg, #F0ECFF 0%, #F7F5FF 40%, #EAF9F1 100%);
+}
+
+.ambientOrb1 {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(74, 61, 143, 0.12) 0%, transparent 70%);
+  top: -100px;
+  left: -150px;
+  pointer-events: none;
+  animation: orbFloat 12s ease-in-out infinite;
+  z-index: 0;
+}
+
+.ambientOrb2 {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(62, 200, 120, 0.1) 0%, transparent 70%);
+  bottom: -80px;
+  right: -100px;
+  pointer-events: none;
+  animation: orbFloat2 15s ease-in-out infinite;
+  z-index: 0;
+}
+
+.bgWord {
+  position: absolute;
+  font-family: 'Playfair Display', serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -4px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  opacity: 0.035;
+  color: $dark;
+  line-height: 1;
+  font-size: clamp(80px, 14vw, 180px);
+  bottom: 3%;
+  left: -1%;
+}
+
+// ── Decorative SVG wrappers (HomePage .deco recipe) ──
+.deco {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.decoRingTopRight { top: 12%; right: 5%;  animation: ringExpand 0.8s ease both, spinSlow 18s 1s linear infinite; }
+.decoRingLeft     { bottom: 20%; left: 3%; animation: ringExpand 0.9s 0.3s ease both, spinSlowReverse 22s 1s linear infinite; }
+.decoDotsBottom   { bottom: 10%; right: 40%; animation: fadeIn 1.2s ease both; }
+.decoDotsTop      { top: 16%; left: 46%; animation: fadeIn 1s ease both; }
+.decoStar         { top: 56%; right: 34%; animation: glow 3s ease-in-out infinite, spinSlow 10s linear infinite; }
+
+// ── Hero content ──
+.heroContent {
+  position: relative;
+  z-index: 4;
+  max-width: 640px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1.5px solid rgba(74, 61, 143, 0.15);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: $purple;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(74, 61, 143, 0.1);
+  animation: borderGlow 3s ease-in-out infinite;
+
+  &::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: $green;
+    display: block;
+    box-shadow: 0 0 0 4px rgba(62, 200, 120, 0.2);
+    animation: pulse 2s ease-in-out infinite;
+  }
+}
+
+.headline {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 4.8vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.08;
+  color: $dark;
+  margin-bottom: 20px;
+  letter-spacing: -1px;
+}
+
+.subtext {
+  font-size: 16px;
+  color: $mid;
+  line-height: 1.7;
+  max-width: 520px;
+  margin-bottom: 32px;
+  font-weight: 400;
+}
+
+.heroMeta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  border: 1.5px solid rgba(74, 61, 143, 0.08);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $dark;
+  box-shadow: 0 4px 14px rgba(74, 61, 143, 0.06);
+
+  strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: $purple;
+    line-height: 1;
+  }
+
+  span { color: $mid; font-weight: 500; }
+}
+
+// ═══════════════════════════════════════════════
+//  FEATURED POST  (elevated white card, image left)
+// ═══════════════════════════════════════════════
+.featuredSection {
+  padding: 70px 0 40px;
+  background: white;
+  position: relative;
+}
+
+.featuredCard {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 70px rgba(74, 61, 143, 0.14), 0 4px 16px rgba(74, 61, 143, 0.06);
+  border: 1.5px solid rgba(74, 61, 143, 0.07);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 26px 80px rgba(74, 61, 143, 0.18);
+
+    .featuredImage { transform: scale(1.05); }
+  }
+}
+
+.featuredImageWrapper {
+  position: relative;
+  height: 100%;
+  min-height: 340px;
+  overflow: hidden;
+  background: linear-gradient(145deg, $purple 0%, $purple-light 100%);
+}
+
+.featuredImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.featuredBadge {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 2;
+  background: linear-gradient(145deg, $gold, #E8A800);
+  color: $dark;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(245, 200, 66, 0.4);
+  animation: popIn 0.6s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.featuredBody {
+  padding: 40px 36px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.featuredTag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: $purple;
+  background: $purple-pale;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.featuredTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: $dark;
+  line-height: 1.25;
+  margin-bottom: 16px;
+
+  &:hover { color: $purple; }
+}
+
+.featuredMeta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $mid;
+  margin-bottom: 16px;
+
+  span { margin: 0 8px; color: rgba(123, 114, 170, 0.5); }
+}
+
+.featuredExcerpt {
+  font-size: 0.95rem;
+  color: $mid;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.authorRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.authorAvatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid $green;
+}
+
+.authorName {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: $dark;
+  line-height: 1.2;
+}
+
+.authorRole {
+  font-size: 0.78rem;
+  color: $mid;
+  font-weight: 500;
+}
+
+// ── Read button (.heroCta recipe, compact) ──
+.readBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  background: linear-gradient(135deg, $purple 0%, $purple-light 100%);
+  color: white !important;
+  text-decoration: none;
+  border-radius: 14px;
+  padding: 12px 26px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 10px 32px rgba(74, 61, 143, 0.35), 0 2px 8px rgba(74, 61, 143, 0.2);
+  transition: transform 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, $green, $green-dark);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 48px rgba(74, 61, 143, 0.45);
+
+    &::before { opacity: 1; }
+
+    svg { transform: translateX(3px); }
+  }
+
+  svg { position: relative; z-index: 1; transition: transform 0.25s; }
+}
+
+// ═══════════════════════════════════════════════
+//  BLOG LIST + SIDEBAR
+// ═══════════════════════════════════════════════
+.listSection {
+  padding: 70px 0 90px;
+  background: white;
+}
+
+.tabsRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+// ── Tab buttons (CoursesSection .tabButton recipe) ──
+.tabButton {
+  background: transparent;
+  border: 2px solid rgba(74, 61, 143, 0.1);
+  padding: 10px 24px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: $mid;
+  cursor: pointer;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: $purple;
+    color: $purple;
+  }
+
+  &.tabButtonActive {
+    background: linear-gradient(135deg, $purple, $purple-light);
+    border-color: $purple;
+    color: white;
+    box-shadow: 0 8px 20px rgba(74, 61, 143, 0.2);
+  }
+}
+
+// ── Post cards (CoursesSection .courseCard recipe) ──
+.postCard {
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(74, 61, 143, 0.06);
+  border: 1.5px solid rgba(74, 61, 143, 0.06);
+  transition: all 0.3s ease;
+  animation: fadeUp 0.6s ease both;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(74, 61, 143, 0.12);
+    border-color: $green;
+
+    .postImage { transform: scale(1.05); }
+
+    .postTitle { color: $purple; }
+
+    .readLink svg { transform: translateX(4px); }
+  }
+}
+
+.postImageWrapper {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.postImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.postCategory {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: $purple;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(5px);
+}
+
+.postBody {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.postMetaTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.postAuthorAvatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid $green;
+}
+
+.postAuthorName {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $mid;
+}
+
+.postTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: $dark;
+  margin: 0 0 10px;
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.postExcerpt {
+  font-size: 0.9rem;
+  color: $mid;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.postFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.postDate {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $mid;
+}
+
+// ── Read link (green accent link) ──
+.readLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: $green-dark;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+
+  svg { transition: transform 0.25s; }
+
+  &:hover { color: $green-dark; }
+}
+
+// ═══════════════════════════════════════════════
+//  SIDEBAR  (stack of .filterBar-style mini cards)
+// ═══════════════════════════════════════════════
+.sideCard {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(74, 61, 143, 0.06);
+  border: 1.5px solid rgba(74, 61, 143, 0.06);
+}
+
+.sideTitle {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: $mid;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 3px;
+    background: linear-gradient(to right, $green, $purple);
+    border-radius: 3px;
+  }
+}
+
+// ── Search ──
+.searchBox {
+  display: flex;
+  gap: 8px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  background: $light;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: $dark;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s;
+
+  &::placeholder { color: rgba(123, 114, 170, 0.65); }
+
+  &:focus {
+    outline: none;
+    background: white;
+    border-color: $purple;
+    box-shadow: 0 0 0 3px $purple-pale;
+  }
+}
+
+.searchIconBtn {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $green-dark, $green);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(37, 168, 90, 0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(37, 168, 90, 0.45);
+  }
+}
+
+// ── Popular posts ──
+.popularItem {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  text-decoration: none;
+
+  & + .popularItem { border-top: 1px solid rgba(74, 61, 143, 0.08); }
+}
+
+.popularThumb {
+  width: 64px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(74, 61, 143, 0.08);
+  transition: transform 0.3s ease;
+}
+
+.popularTitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $dark;
+  line-height: 1.35;
+  margin: 0 0 4px;
+  transition: color 0.2s;
+
+  .popularItem:hover & { color: $purple; }
+}
+
+.popularDate {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: $mid;
+}
+
+// ── Categories ──
+.catItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  background: transparent;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  transition: all 0.2s;
+
+  & + .catItem { border-top: 1px solid rgba(74, 61, 143, 0.08); }
+}
+
+.catName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: $dark;
+  transition: color 0.2s;
+
+  .catItem:hover & { color: $purple; }
+}
+
+.catCount {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: $purple;
+  background: $purple-pale;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.catItemActive {
+  .catName { color: $green-dark !important; font-weight: 800 !important; }
+  .catCount { background: $green-pale !important; color: $green-dark !important; }
+}
+
+// ── Tag cloud ──
+.tagCloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tagChip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $mid;
+  background: $light;
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: all 0.2s;
+
+  &:hover {
+    background: $purple-pale;
+    color: $purple;
+    border-color: rgba(74, 61, 143, 0.15);
+  }
+}
+
+.noResults {
+  text-align: center;
+  padding: 60px 20px;
+  color: $mid;
+
+  h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: $dark;
+    margin-bottom: 8px;
+  }
+
+  p { margin: 0; font-size: 0.95rem; }
+}
+
+// ═══════════════════════════════════════════════
+//  NEWSLETTER CTA  (CTA banner recipe)
+// ═══════════════════════════════════════════════
+.ctaSection {
+  padding: 20px 0 70px;
+  background: white;
+}
+
+.ctaBanner {
+  background: linear-gradient(135deg, $purple 0%, $green 100%);
+  border-radius: 40px;
+  padding: 60px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 60px rgba(74, 61, 143, 0.3);
+  text-align: center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: orbFloat 15s ease-in-out infinite;
+  }
+}
+
+.ctaTitle {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: white;
+  margin-bottom: 12px;
+  line-height: 1.2;
+  position: relative;
+  z-index: 2;
+}
+
+.ctaText {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.newsletterForm {
+  display: flex;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.newsletterInput {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 14px;
+  color: $dark;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  font-weight: 500;
+  transition: all 0.2s;
+
+  &::placeholder { color: rgba(123, 114, 170, 0.65); }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.4);
+  }
+}
+
+// ── Subscribe button (.ctaButton recipe, compact) ──
+.subscribeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: $purple;
+  border: none;
+  padding: 14px 26px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 14px;
+  font-family: 'Cabinet Grotesk', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.subscribeDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: white;
+  border-radius: 14px;
+  padding: 14px 26px;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 0 auto;
+  animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ctaDeco1,
+.ctaDeco2 {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ctaDeco1 {
+  bottom: 20px;
+  left: 20px;
+  animation: floatBob 6s ease-in-out infinite;
+}
+
+.ctaDeco2 {
+  top: 20px;
+  right: 20px;
+  animation: spinSlow 20s linear infinite;
+}
+
+// ═══════════════════════════════════════════════
+//  RESPONSIVE ADJUSTMENTS
+// ═══════════════════════════════════════════════
+@media (max-width: 992px) {
+  .hero { padding: 90px 0 70px; }
+  .sectionTitle { font-size: 2rem; }
+  .featuredTitle { font-size: 1.5rem; }
+  .featuredBody { padding: 30px 26px; }
+  .featuredImageWrapper { min-height: 260px; }
+  .sidebar { margin-top: 40px; }
+}
+
+@media (max-width: 768px) {
+  .hero { padding: 70px 0 60px; }
+  .featuredSection, .listSection { padding-top: 50px; }
+  .listSection { padding-bottom: 60px; }
+  .tabButton { padding: 8px 16px; font-size: 0.85rem; }
+  .newsletterForm { flex-direction: column; }
+  .subscribeBtn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 576px) {
+  .sectionTitle { font-size: 1.8rem; }
+  .ctaBanner { padding: 30px; }
+  .ctaTitle { font-size: 1.5rem; }
+  .ctaText { font-size: 1rem; }
+  .featuredBody { padding: 24px 20px; }
+  .featuredTitle { font-size: 1.3rem; }
+}

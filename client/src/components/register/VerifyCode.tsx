@@ -13,14 +13,16 @@ import {
   setHasPhone, 
   setUserSendVerifyStep 
 } from '@/redux/reducers/userReducer';
-import { setErrorList, resetErrorList, toggleLoading, setSuccessMessageList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading, setSuccessMessageList } from '@/redux/reducers/elementsSlice';
 import axios from '@/config/axios';
 import { REGISTER, SEND_CODE, VERIFY_CODE } from '@/config/keys';
-import styles from '@/styles/Register.module.scss';
+import styles from '@/styles/Auth.module.scss';
+import { useToast } from '@/lib/ToastProvider';
 
 function VerifyCode() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const {addToast} = useToast();
   
   const verifyCode = useAppSelector((state) => state.user.verifyCode);
   const hasPhone = useAppSelector((state) => state.user.hasPhone);
@@ -53,7 +55,8 @@ function VerifyCode() {
     e.preventDefault();
 
     if (!verifyCode.phone || otpValues.join('').length !== 6) {
-      dispatch(setErrorList(['Please enter the complete 6-digit code']));
+      // dispatch(setErrorList(['Please enter the complete 6-digit code']));
+      addToast('Please enter the complete 6-digit code', 'error');
       return;
     }
 
@@ -65,14 +68,15 @@ function VerifyCode() {
       });
 
       if (response.status === 200) {
-        dispatch(resetErrorList());
+        addToast('Verification successful', 'success');
         dispatch(setCurrentUser({ phone: verifyCode.phone }));
         dispatch(setUserSendVerifyStep(REGISTER));
         router.push(`/user/register/form?userId=${response.data.userId}`);
         dispatch(resetVerifyCode());
       }
-    } catch (error: any) {
-      dispatch(setErrorList([error?.response?.data?.msg || 'Verification failed']));
+    } catch (error: unknown) {
+      console.error(error);
+      addToast('Verification failed', 'error');
     } finally {
       dispatch(toggleLoading(false));
     }
@@ -97,8 +101,9 @@ function VerifyCode() {
         setOtpValues(['', '', '', '', '', '']);
         inputRefs.current[0]?.focus();
       }
-    } catch (error: any) {
-      dispatch(setErrorList([error?.response?.data?.msg || 'Failed to resend code']));
+    } catch (error: unknown) {
+      console.error(error);
+      addToast('Failed to resend code', 'error');
     } finally {
       dispatch(toggleLoading(false));
     }

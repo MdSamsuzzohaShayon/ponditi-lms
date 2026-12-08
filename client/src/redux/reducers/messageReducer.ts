@@ -1,7 +1,6 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 import { createSlice, createAsyncThunk, CaseReducer, PayloadAction } from '@reduxjs/toolkit';
-import { setErrorList } from './elementsSlice';
 import axios from '../../config/axios';
 import { RoomMessageInterface, RoomMessageStateType, MessageFetchParamsInterface, RoomListInterface } from '../../types/redux/messageinterface';
 
@@ -27,12 +26,8 @@ export const fetchAllMessagesOfARoom = createAsyncThunk('message/getMessagesOfAR
     const response = await axios.get('/message/all', { params });
     // console.log(response);
     return response.data;
-  } catch (error: any) {
-    console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
   }
 });
 
@@ -41,12 +36,9 @@ export const fetchAllRoomsOfAUser = createAsyncThunk('message/getRoomsOfAUser', 
     const response = await axios.get('/message/rooms');
     // console.log(response);
     return response.data;
-  } catch (error: any) {
-    console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 });
 
@@ -56,12 +48,8 @@ export const fetchAllUnseenMessagesOfAUser = createAsyncThunk('message/getUnseen
     const response = await axios.get('/message/all/unseen');
     // console.log(response);
     return response.data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    return rejectWithValue(error.response.data);
   }
 });
 

@@ -18,12 +18,14 @@ import { resetUpdateUser, setUpdatePart, setUpdateUser, setCurrentUser } from '@
 import { fetchAllTuitionms } from '@/redux/reducers/tuitionmReducer';
 import { fetchAllClassTypes } from '@/redux/reducers/classtypeReducer';
 import { fetchAllSubjects } from '@/redux/reducers/subjectReducer';
-import { toggleLoading, setErrorList, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 
 // Config/utils
 import axios from '@/config/axios';
 import { useRouter } from 'next/navigation';
 import { UserRoleEnum } from '@/types/enums';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
 
 
 function UpdateIndex() {
@@ -33,6 +35,7 @@ function UpdateIndex() {
   // Hooks
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const {addToast} = useToast();
   const nidInputEl = useRef<HTMLInputElement | null>(null);
 
   // Local state
@@ -88,10 +91,6 @@ function UpdateIndex() {
           dispatch(setUpdatePart(parseInt(getUpdatePart, 10)));
         }
         (async () => {
-          //   console.log(authUserInfo);
-          //   console.log({ userId, updatePart });
-          // get subjects  / class types / user
-          dispatch(resetErrorList());
           await Promise.all([dispatch(fetchAllTuitionms(null)), dispatch(fetchAllClassTypes(null)), dispatch(fetchAllSubjects(null))]);
         })();
       }
@@ -128,15 +127,14 @@ function UpdateIndex() {
         // console.log(response);
         window.localStorage.removeItem('updatePart');
         dispatch(resetUpdateUser());
-        dispatch(resetErrorList());
         router.push('/user/dashboard');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while updating user information. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/user/login');
       }
@@ -163,15 +161,14 @@ function UpdateIndex() {
       if (response.status === 202 || response.status === 201 || response.status === 200) {
         // console.log(response);
         window.localStorage.removeItem('updatePart');
-        dispatch(resetErrorList());
         router.push('/user/dashboard');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while updating user information. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/user/login');
       }
@@ -217,18 +214,15 @@ function UpdateIndex() {
       const response = await axios.put(`/user/updatepersonalinfo/${authUserInfo.id}`, formData, options);
       controller.abort();
       if (response.status === 202 || response.status === 201 || response.status === 200) {
-        // console.log(response);
-        // window.localStorage.removeItem('updatePart');
         dispatch(setCurrentUser({ image: response.data.image }));
-        dispatch(resetErrorList());
         router.push('/user/dashboard');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while updating user information. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/user/login');
       }
@@ -242,7 +236,6 @@ function UpdateIndex() {
     cbe.preventDefault();
     window.localStorage.removeItem('updatePart');
     router.push('/user/dashboard'); // Solve this later
-    // dispatch(setUpdatePart(1));
   };
 
   // Inside the form

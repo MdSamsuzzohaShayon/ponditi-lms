@@ -11,11 +11,9 @@ import React, { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 import { fetchAllRequestedSCOU, setAcceptedSCOU, setRejectedSCOU, setRequestedSCOU, fetchSingleScheduledClass } from '@/redux/reducers/scheduledclassReducer';
 import { setSelectedContent, requestHistorySeen, resetAuthUserInfo } from '@/redux/reducers/userReducer';
-import { toggleLoading, setErrorList, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 
 // Components
-import UnderDev from '@/components/elements/UnderDev';
-import { scheduledclassStatus } from '@/config/keys';
 import ScheduledClassList from '@/components/scheduledclass/ScheduledClassList';
 import MessageList from '@/components/elements/MessageList';
 import ModalQuestion from '@/components/elements/ModalQuestion';
@@ -30,6 +28,8 @@ import { CreatedScheduledClassIn } from '@/types/pages/scheduledclassInterface';
 // Socket
 import { useSocket } from '@/lib/ThemeProvider';
 import { useRouter } from 'next/navigation';
+import { TError } from '@/types';
+import { useToast } from '@/lib/ToastProvider';
 
 // const { StatusEnum.APPROVED, StatusEnum.PENDING, StatusEnum.REJECTED, StatusEnum.START_CLASS, StatusEnum.FINISH_CLASS } = scheduledclassStatus;
 
@@ -38,9 +38,7 @@ function RequesthistoryIndex() {
   // Hooks
   const dispatch = useAppDispatch();
   const router = useRouter();
-  // const [selectedElement, setSelectedElement] = useState(StatusEnum.APPROVED);
-
-  // Socket - Use socket from context
+  const {addToast} = useToast();
   const socket = useSocket(); // useContext
 
   // Redux state
@@ -88,12 +86,12 @@ function RequesthistoryIndex() {
         // console.log({ newAcceptedSCOU, newRequestedSCOU });
         dispatch(setSelectedContent(StatusEnum.APPROVED));
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while accepting the class. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
@@ -123,10 +121,10 @@ function RequesthistoryIndex() {
         dispatch(setRequestedSCOU(newRequestedSCOU));
         dispatch(setSelectedContent(StatusEnum.REJECTED));
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while rejecting the class. Please try again.", 'error');
       }
     } finally {
       dispatch(toggleLoading(false));
@@ -146,18 +144,17 @@ function RequesthistoryIndex() {
       dispatch(toggleLoading(true));
       const response = await axios.put(`/scheduledclass/finishclass/${singleMessageCls.id}`);
       if (response.status === 202) {
-        dispatch(resetErrorList());
         const newDataObj = { receiverId: authUserInfo.id, senderId: singleMessageCls.Sender.id };
         await socket?.emit('update-notification-from-client', newDataObj);
         if (singleMessageCls.id) await dispatch(fetchSingleScheduledClass(singleMessageCls.id));
         dispatch(setSelectedContent(StatusEnum.FINISH_CLASS));
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred while finishing the class. Please try again.", 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');

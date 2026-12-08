@@ -1,13 +1,10 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable @next/next/no-img-element */
-
 // React/next
 import React, { useEffect, useState } from 'react';
 
 // Redux
 import { setShowReviewFields, setLeaveAReview, fetchSingleScheduledClass, resetLeaveAReview } from '@/redux/reducers/scheduledclassReducer';
 import { resetAuthUserInfo } from '@/redux/reducers/userReducer';
-import { setErrorList, resetErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
 
 // Components
@@ -20,10 +17,13 @@ import axios from '@/config/axios';
 import { UserRoleEnum } from '@/types/enums';
 import { RefiewPropsIn, ScheduledClassReviewIn } from '@/types/pages/scheduledclassInterface';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types';
 
 function Review({ singleScheduledClass }: RefiewPropsIn) {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const [reviewList, setReviewList] = useState<ScheduledClassReviewIn[]>([]);
   const [reviewerIds, setReviewerIds] = useState<number[]>([]);
@@ -87,20 +87,26 @@ function Review({ singleScheduledClass }: RefiewPropsIn) {
   const leaveAReviewHandler = async (lare: React.SyntheticEvent) => {
     lare.preventDefault();
     if (leaveAReview.stars < 1) {
-      return dispatch(setErrorList(['You must give atleast one star']));
+
+      addToast('You must give atleast one star', 'error');
+      return;
     }
     if (leaveAReview.comment === '') {
-      return dispatch(setErrorList(['You must write something']));
+
+      addToast('You must write something', 'error');
+      return;
     }
     if (leaveAReview.comment.length < 1) {
-      return dispatch(setErrorList(['You must write something', 'Comment must be more than 1 character long']));
+
+      addToast('Comment must be more than 1 character long', 'error');
+      return;
     }
     try {
       dispatch(toggleLoading(true));
       const response = await axios.post(`/review/leave/${singleScheduledClass.id}`, leaveAReview);
       if (response.status === 202 || response.status === 201 || response.status === 200) {
         dispatch(resetLeaveAReview());
-        dispatch(dispatch(resetErrorList()));
+
         // Fetch one more time
         if (singleScheduledClass.id) {
           await dispatch(fetchSingleScheduledClass(singleScheduledClass.id));
@@ -108,12 +114,12 @@ function Review({ singleScheduledClass }: RefiewPropsIn) {
       }
       // console.log(response.data);
       return response.data;
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error?.response?.data?.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred', 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');

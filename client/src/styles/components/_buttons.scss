@@ -1,0 +1,310 @@
+
+@use '../abstracts/_variables' as *;
+
+// ═════════════════════════════════════════════════════════
+// BUTTON SYSTEM
+// ═════════════════════════════════════════════════════════
+
+// ─────────────────────────────────────────
+// Button Base
+// ─────────────────────────────────────────
+
+@mixin button-base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    font-family: $font-body;
+    font-size: $font-md;
+    font-weight: $weight-bold;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+
+    border: 1px solid transparent;
+    border-radius: $radius-circle;
+
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+
+    &:focus-visible {
+        outline: 3px solid rgba($purple-light, 0.3);
+        outline-offset: 3px;
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    &:disabled,
+    &.is-disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+}
+
+// ─────────────────────────────────────────
+// Button Variants
+// ─────────────────────────────────────────
+
+@mixin button-variant(
+    $background,
+    $color,
+    $border-color,
+    $hover-background,
+    $hover-color: $color,
+    $hover-border: $hover-background
+) {
+    background-color: $background;
+    color: $color;
+    border-color: $border-color;
+
+    &:hover:not(:disabled):not(.is-disabled) {
+        background-color: $hover-background;
+        color: $hover-color;
+        border-color: $hover-border;
+    }
+}
+
+// ─────────────────────────────────────────
+// Button Sizes
+// ─────────────────────────────────────────
+
+@mixin button-size($padding, $font-size, $radius: $radius-circle) {
+    padding: $padding;
+    font-size: $font-size;
+    border-radius: $radius;
+}
+
+// ─────────────────────────────────────────
+// Main Button
+// ─────────────────────────────────────────
+
+.btn {
+    @include button-base;
+    @include button-size(0.75rem 1.5rem, $font-md);
+
+    // Primary
+    &--primary {
+        @include button-variant(
+            $purple,
+            $white,
+            $purple,
+            $purple-light
+        );
+    }
+
+    // Secondary
+    &--secondary {
+        @include button-variant(
+            $purple-pale,
+            $purple,
+            $purple-pale,
+            $purple,
+            $white
+        );
+    }
+
+    // Outline
+    &--outline {
+        @include button-variant(
+            transparent,
+            $purple,
+            $purple-light,
+            $purple,
+            $white,
+            $purple
+        );
+    }
+
+    // Ghost
+    &--ghost {
+        @include button-variant(
+            transparent,
+            $purple,
+            transparent,
+            $purple-pale
+        );
+    }
+
+    // Success
+    &--success {
+        @include button-variant(
+            $green,
+            $white,
+            $green,
+            $green-dark
+        );
+    }
+
+    // Warning
+    &--warning {
+        @include button-variant(
+            $gold,
+            $dark,
+            $gold,
+            darken($gold, 8%)
+        );
+    }
+
+    // Danger
+    &--danger {
+        @include button-variant(
+            #DC3545,
+            $white,
+            #DC3545,
+            #BB2D3B
+        );
+    }
+
+    // Info
+    &--info {
+        @include button-variant(
+            $purple-light,
+            $white,
+            $purple-light,
+            $purple-deep
+        );
+    }
+
+    // Light
+    &--light {
+        @include button-variant(
+            $light,
+            $dark,
+            $light,
+            $purple-pale
+        );
+    }
+
+    // Dark
+    &--dark {
+        @include button-variant(
+            $dark,
+            $white,
+            $dark,
+            $purple-deep
+        );
+    }
+}
+
+// ─────────────────────────────────────────
+// Button Sizes
+// ─────────────────────────────────────────
+
+.btn {
+    &--xs {
+        @include button-size(0.375rem 0.75rem, 0.75rem);
+    }
+
+    &--sm {
+        @include button-size(0.5rem 1rem, 0.875rem);
+    }
+
+    &--md {
+        @include button-size(0.75rem 1.5rem, 1rem);
+    }
+
+    &--lg {
+        @include button-size(1rem 2rem, 1.125rem);
+    }
+
+    &--xl {
+        @include button-size(1.125rem 2.5rem, 1.25rem);
+    }
+}
+
+// ─────────────────────────────────────────
+// Button Modifiers
+// ─────────────────────────────────────────
+
+.btn {
+    &--block {
+        display: flex;
+        width: 100%;
+    }
+
+    &--rounded {
+        border-radius: $radius-full;
+    }
+
+    &--square {
+        border-radius: 8px;
+    }
+
+    &--icon {
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+    }
+
+    &--loading {
+        opacity: 0.7;
+        cursor: wait;
+        pointer-events: none;
+    }
+}
+
+// ─────────────────────────────────────────
+// Icon Support
+// ─────────────────────────────────────────
+
+.btn {
+    svg,
+    i {
+        flex-shrink: 0;
+    }
+}
+
+
+/*
+<!-- Primary -->
+<button class="btn btn--primary">Create Course</button>
+
+<!-- Secondary -->
+<button class="btn btn--secondary">Cancel</button>
+
+<!-- Outline -->
+<button class="btn btn--outline">View Details</button>
+
+<!-- Ghost -->
+<button class="btn btn--ghost">Learn More</button>
+
+<!-- Status buttons -->
+<button class="btn btn--success">Publish</button>
+<button class="btn btn--warning">Pending</button>
+<button class="btn btn--danger">Delete</button>
+<button class="btn btn--info">Information</button>
+
+<!-- Sizes -->
+<button class="btn btn--primary btn--xs">Extra Small</button>
+<button class="btn btn--primary btn--sm">Small</button>
+<button class="btn btn--primary btn--md">Medium</button>
+<button class="btn btn--primary btn--lg">Large</button>
+<button class="btn btn--primary btn--xl">Extra Large</button>
+
+<!-- Full width -->
+<button class="btn btn--primary btn--block">
+    Sign In
+</button>
+
+<!-- Icon button -->
+<button class="btn btn--primary btn--icon">
+    <i class="icon-plus"></i>
+</button>
+
+<!-- Disabled -->
+<button class="btn btn--primary" disabled>
+    Disabled
+</button>
+
+*/

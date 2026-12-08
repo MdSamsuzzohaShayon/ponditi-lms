@@ -4,7 +4,7 @@
 /* eslint-disable jsx-a11y/anchor-has-content */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 import React, { useEffect } from 'react';
-import { toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { toggleAuthUser } from '@/redux/reducers/userReducer';
 import { fetchAllRequestedSCOU } from '@/redux/reducers/scheduledclassReducer';
 import { useAppSelector, useAppDispatch } from '@/redux/store';
@@ -12,6 +12,7 @@ import Detail from '@/components/user/Detail';
 import { useRouter } from 'next/navigation';
 import { AuthUserInfoInterface } from '@/types/redux/userInterface';
 import { UserRoleEnum } from '@/types/enums';
+import styles from '@/styles/Dashboard.module.scss';
 
 
 function DashboardIndex() {
@@ -36,7 +37,6 @@ function DashboardIndex() {
           router.push('/admin');
         }
       }
-      dispatch(resetErrorList());
       dispatch(toggleLoading(false));
     }
     isMounted = true;
@@ -52,10 +52,10 @@ function DashboardIndex() {
 
   return (
       <div className="user-dashboard d-flex">
-        <div className="container">
+        <div className="container mt-6">
           {/* <img src="https://ponditistorage.s3.ap-southeast-1.amazonaws.com/ramos.jpg-42-image.jpg" height="200" alt="User Image" /> */}
           {/* userDetail, update, search, userId */}
-          <Detail userDetail={currentUser} update search={false} userId={authUserInfo?.id ? parseInt(String(authUserInfo.id)) : null} />
+          <Detail userDetail={currentUser} update search={false} userId={authUserInfo?.id ? parseInt(String(authUserInfo.id)) : null} styles={styles} />
         </div>
       </div>
   );

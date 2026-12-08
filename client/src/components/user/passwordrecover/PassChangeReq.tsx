@@ -1,24 +1,23 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable jsx-a11y/anchor-is-valid */
 import { useDispatch } from 'react-redux';
 import React from 'react';
-import { resetChangeResetPassReq } from '@/redux/reducers/userReducer';
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import axios from '@/config/axios';
 
 import { PassChangeReqPropsInterface, SendCodeToPhoneOrEmailInterface } from '@/types/pages/passwordRecoverinterface';
+import { useToast } from '@/lib/ToastProvider';
 
 function PassChangeReq({ resetPassReq, toNextStep, inputChangeHandler }: PassChangeReqPropsInterface) {
   const dispatch = useDispatch();
+  const {addToast} = useToast();
 
   // const resetPassReq = useSelector((state) => state.user.resetPassReq);
 
   const passChangeReqHandler = async (pcre: React.FormEvent<HTMLFormElement>) => {
     pcre.preventDefault();
-    dispatch(resetErrorList());
+    
 
     if (resetPassReq.phoneoremail === '') {
-      dispatch(setErrorList(['both field must be filled']));
+      addToast('both field must be filled', 'error');
     }
 
     const newObj: SendCodeToPhoneOrEmailInterface = {};
@@ -36,15 +35,12 @@ function PassChangeReq({ resetPassReq, toNextStep, inputChangeHandler }: PassCha
         },
       });
       if (response.status === 201) {
-        dispatch(resetErrorList());
         // navigate to next step
         toNextStep();
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
+    } catch (error: unknown) {
+      console.error(error);
+      addToast('An error occurred while sending the OTP. Please try again.', 'error');
     } finally {
       dispatch(toggleLoading(false));
     }

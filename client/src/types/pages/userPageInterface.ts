@@ -16,6 +16,7 @@ export interface DetailPropsInterface {
   update: boolean;
   search: boolean;
   userId: number | null;
+  styles: Record<string, string>;
 }
 
 export interface ResetPassReqInterface {

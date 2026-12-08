@@ -161,7 +161,7 @@ const SearchFilters = memo(({
           onChange={(value) => handleFilterChange('SubjectId', Number(value))}
         />
 
-        <button type="submit" className={s.searchBtn}>
+        <button type="submit" className="btn btn--success">
           <SearchIcon />
           Search
         </button>

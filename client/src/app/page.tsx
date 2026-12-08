@@ -3,7 +3,7 @@ import { BACKEND_URL } from '@/config/keys';
 import { IClassType, IResponseData, ISubject, ITuitionm, IClassTypesResponse, ISubjectsResponse, ITuitionmsResponse, IFeatureItem } from '@/types';
 import { fetchWithErrorHandling } from '@/utils/fetcher';
 import s from '@/styles/HomePage.module.scss';
-import { categories, instructors, testimonials } from '@/utils/staticData';
+import { categories, FETCH_OPTIONS, EMPTY_RESPONSE_DATA, instructors, testimonials } from '@/utils/staticData';
 import TestimonialCard from '@/components/home/TestimonialCard';
 import HeroDecorations from '@/components/home/HeroDecorations';
 import ImageShowcase from '@/components/home/ImageShowcase';
@@ -22,27 +22,12 @@ import InstructorCard from '@/components/home/InstructorCard';
 import StarBurst from '@/components/svg/StarBurst';
 
 
-
-
-// ─── Constants ───────────────────────────────────────────────
-
-const REVALIDATE_INTERVAL_SECONDS = 3600;
-const FETCH_OPTIONS = {
-  next: { revalidate: REVALIDATE_INTERVAL_SECONDS },
-};
-
 const FEATURES: readonly IFeatureItem[] = [
   { icon: <VideoIcon />, title: 'Live Sessions', description: 'Interactive classes with real-time feedback' },
   { icon: <UsersIcon />, title: 'Small Groups', description: 'Maximum 5 students per batch' },
   { icon: <ClockIcon />, title: 'Flexible Timing', description: 'Schedule classes at your convenience' },
   { icon: <TrophyIcon />, title: 'Certification', description: 'Get recognized certificates' },
 ];
-
-const EMPTY_RESPONSE_DATA: IResponseData = {
-  classTypes: [],
-  subjects: [],
-  tuitionms: [],
-};
 
 // ─── Cached Fetch Functions ──────────────────────────────────
 // React.cache deduplicates requests within a single render pass.
@@ -249,7 +234,7 @@ export default async function HomePage(): Promise<React.ReactElement> {
                 <p className={s.ctaText}>Join thousands of students who are already learning with Ponditi</p>
               </div>
               <div className="col-lg-4 text-lg-end">
-                <a href="#" className={s.ctaButton}>
+                <a href="#" className='btn btn--light'>
                   Get Started Now
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth={2}>
                     <line x1={3} y1={9} x2={15} y2={9} />

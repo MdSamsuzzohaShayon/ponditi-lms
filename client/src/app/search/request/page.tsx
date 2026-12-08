@@ -7,14 +7,12 @@ import React, { useEffect, useState } from 'react';
 import { useAppSelector, useAppDispatch } from '@/redux/store';
 import { fetchSelectedSingleUser } from '@/redux/reducers/userReducer';
 import { setInitializeSchedule, fetchAllRequestedSCOU } from '@/redux/reducers/scheduledclassReducer';
-import { resetErrorList } from '@/redux/reducers/elementsSlice';
 import { fetchAllSubjects } from '@/redux/reducers/subjectReducer';
 import { fetchAllClassTypes } from '@/redux/reducers/classtypeReducer';
 
 // Components
 import SendRequest from '@/components/detail/SendRequest';
 import MessageList from '@/components/elements/MessageList';
-import Loader from '@/components/elements/Loader';
 
 
 // Types
@@ -105,7 +103,6 @@ function RequestIndex() {
       const userIdInt: number = parseInt(newUserId, 10);
       if (userIdInt && isMounted) {
         setUserId(userIdInt);
-        dispatch(resetErrorList());
         if (authUserInfo?.role !==  UserRoleEnum.STUDENT) {
           router.push('/user/login');
         }

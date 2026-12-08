@@ -1,30 +1,23 @@
 'use client'
 
-/* eslint-disable jsx-a11y/control-has-associated-label */
-/* eslint-disable jsx-a11y/anchor-has-content */
-/* eslint-disable jsx-a11y/anchor-is-valid */
 
 // React/next
-import React, { useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useEffect } from 'react';
 
 // Components
 import Detail from '@/components/user/Detail';
-import Profile from '@/components/user/Profile';
-import SOTRequest from '@/components/scheduledclass/SOTRequest';
-import ApprovedClass from '@/components/scheduledclass/ApprovedClass';
-import RejectedClass from '@/components/scheduledclass/RejectedClass';
 
 // Config/utils
 import { userDashboardSidebarList } from '@/config/keys';
 
 // Redux
-import { toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
-import { setSelectedContent, toggleAuthUser } from '@/redux/reducers/userReducer';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleAuthUser } from '@/redux/reducers/userReducer';
 import { fetchAllRequestedSCOU } from '@/redux/reducers/scheduledclassReducer';
 import { useAppSelector, useAppDispatch } from '@/redux/store';
 import { useRouter } from 'next/navigation';
 import { UserRoleEnum } from '@/types/enums';
+import styles from '@/styles/User.module.scss';
 
 // Destrecture
 const { CLASS_SCHEDULED, PROFILE, STUDENT_OR_TEACHER_REQUESTS, REJECTED } = userDashboardSidebarList;
@@ -56,7 +49,6 @@ function User() {
           router.push('/admin');
         }
       }
-      dispatch(resetErrorList());
       dispatch(toggleLoading(false));
     }
     isMounted = true;
@@ -72,7 +64,7 @@ function User() {
     <main>
       <div className="user-dashboard d-flex">
         <div className="container">
-          <Detail userDetail={currentUser} update search={false} userId={authUserInfo.id} />
+          <Detail styles={styles} userDetail={currentUser} update search={false} userId={authUserInfo.id} />
         </div>
       </div>
     </main>

@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import Detail from '@/components/user/Detail';
 import { fetchSelectedSingleUser } from '@/redux/reducers/userReducer';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
-import { resetErrorList } from '@/redux/reducers/elementsSlice';
 import { useRouter } from 'next/navigation';
+import styles from '@/styles/User.module.scss';
 
 function Index() {
   let isMounted = false;
@@ -23,8 +23,6 @@ function Index() {
       setUserId(userIdInt);
       if (isMounted === false) {
         (async () => {
-          dispatch(resetErrorList());
-          // console.log({ userId });
           await dispatch(fetchSelectedSingleUser(userIdInt));
         })();
         isMounted = true;
@@ -36,7 +34,7 @@ function Index() {
   return (
     <main>
       <div className="container">
-        <Detail userDetail={selectedUser} userId={userId} update={false} search />
+        <Detail styles={styles} userDetail={selectedUser} userId={userId} update={false} search />
       </div>
     </main>
   );

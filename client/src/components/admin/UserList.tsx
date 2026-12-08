@@ -1,15 +1,15 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable react/destructuring-assignment */
 import React from 'react';
 import Link from 'next/link';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import axios from '@/config/axios';
-import { toggleLoading, setErrorList, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { scheduledclassStatus } from '@/config/keys';
 import { setSelectedTabElement } from '@/redux/reducers/adminReducer';
-import { fetchAllUsersByAdmin } from '@/redux/reducers/userReducer';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/redux/store';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types/elements';
+import error from '@/app/error';
 
 const { APPROVED, REJECTED, PENDING } = scheduledclassStatus;
 
@@ -17,6 +17,7 @@ const { APPROVED, REJECTED, PENDING } = scheduledclassStatus;
 function UserList(props) {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const adminUserTabElement = useAppSelector((state) => state.admin.adminUserTabElement);
 
@@ -28,18 +29,14 @@ function UserList(props) {
       const response = await axios.put(`/user/reject/${userId}`);
       // console.log(response);
       if (response.status === 202) {
-        dispatch(resetErrorList());
-        // dispatch(fetchAllUsersByAdmin(null)); // temp
+        addToast('User rejected successfully', 'success');
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred while rejecting user. Please try again.', 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
@@ -54,21 +51,19 @@ function UserList(props) {
     try {
       dispatch(toggleLoading(true));
       const response = await axios.put(`/user/accept/${userId}`);
-      // console.log(response);
       if (response.status === 202) {
-        dispatch(resetErrorList());
-        // Get all user one more time
-        // dispatch(fetchAllUsersByAdmin(null)); // temp
+        addToast('User accepted successfully', 'success');
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred while accepting user. Please try again.', 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
+        window.localStorage.removeItem('user');
+        router.push('/admin/login');
+      }
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
@@ -77,6 +72,8 @@ function UserList(props) {
       dispatch(toggleLoading(false));
     }
   };
+
+
 
   const changeTabItemHandler = (e: React.SyntheticEvent, itemName: string) => {
     e.preventDefault();

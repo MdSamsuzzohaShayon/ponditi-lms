@@ -1,6 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-
-// React/next
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 
@@ -9,7 +6,7 @@ import { useJsApiLoader, Autocomplete } from '@react-google-maps/api';
 
 // Redux
 import { setInitializeSchedule } from '@/redux/reducers/scheduledclassReducer';
-import { resetErrorList, setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { resetAuthUserInfo } from '@/redux/reducers/userReducer';
 import { useAppSelector, useAppDispatch } from '@/redux/store';
 
@@ -18,18 +15,17 @@ import { useSocket } from '@/lib/ThemeProvider';
 
 // Components
 import Loader from '@/components/elements/Loader';
-import Calendar from '@/components/elements/Calendar';
 
 // Config/utils
-import { GOOGLE_PLACE_API_KEY, libraries } from '@/config/keys';
 import axios from '@/config/axios';
 
 // Types
 import { ETuitionStyle, TimeAMPMEnum } from '@/types/enums';
-import { SlotInterface, FetchedScheduledClassInterface } from '@/types/redux/scheduledclassInterface';
-import { ClassTypeInterface } from '@/types/redux/SubjectClassTuitionmInterface';
+import { SlotInterface } from '@/types/redux/scheduledclassInterface';
 import { formatAsDate, formatDate } from '@/utils/timeFunction';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types';
 
 function SendRequest() {
   const dateInputEl = useRef<HTMLInputElement>(null);
@@ -45,6 +41,8 @@ function SendRequest() {
   // Socket - Use socket from context
   const socket = useSocket(); // useContext
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const {addToast} = useToast();
 
   // Local state
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -53,7 +51,6 @@ function SendRequest() {
   const [autocomplete, setAutocomplete] = useState(null);
   const [minDate, setMinDate] = useState<string>();
   const [maxDate, setMaxDate] = useState<string>();
-  const dispatch = useAppDispatch();
 
   // Redux state
   const selectedSearchUser = useAppSelector((state) => state.user.selectedUser);
@@ -103,13 +100,7 @@ function SendRequest() {
     }
   };
 
-  const dateChangeHandler = (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>, detail: any) => {
-    e.preventDefault();
-    // console.log(detail);
-    // const tutionDate = new Date(detail.year, detail.month, detail.date);
-    // console.log(tutionDate.toISOString());
-    dispatch(setInitializeSchedule({ date: `${detail.year}-${detail.month}-${detail.date}` }));
-  };
+
 
   const selectSlotHandler = (sse: React.SyntheticEvent, slot: number, ampm: string) => {
     sse.preventDefault();
@@ -159,8 +150,6 @@ function SendRequest() {
    * =========================================================================================================
    */
   const scheduledClassSubmitHandler = async () => {
-    // isce.preventDefault();
-    dispatch(resetErrorList());
     const newObj = structuredClone(initializeSchedule);
     newObj.ClassTypeId = 1;
     newObj.SubjectId = 1;
@@ -171,38 +160,26 @@ function SendRequest() {
       newObj.start = new Date([initializeSchedule.date, initializeSchedule.time]).toISOString();
     }
 
-    const errList = [];
-
-    // console.log(newObj);
-    // return;
 
     if ((!newObj.time || newObj.time === '') && !selectedNow) {
-      errList.push('You must select a slot');
+      addToast('You must select a slot', 'error');
+      return;
     }
     if (!newObj.tutionplace || newObj.tutionplace === '') {
-      errList.push('You must select a tution place');
+      addToast('You must select a tution place', 'error');
+      return;
     }
 
     if (newObj.tutionplace === ETuitionStyle.SL && newObj.tuitionlocation === '') {
-      errList.push('You must put a location');
-    }
-    // console.log(startDateTime.toISOString());
-    // console.log('Send request with current time of client');
-    if (!newObj.receiverId || newObj.receiverId === 0) {
-      errList.push('You must need a receiver');
+      addToast('You must put a location', 'error');
+      return;
     }
 
-    // if (!newObj.ClassTypeId || newObj.ClassTypeId === 0) {
-    //   return dispatch(setErrorList(['You must have a class type']));
-    // }
-    // if (!newObj.SubjectId || newObj.SubjectId === 0) {
-    //   return dispatch(setErrorList(['You must have a subject']));
-    // }
-    // console.log(newObj);
-    if (errList.length > 0) {
-      // console.log(newObj);
-      return dispatch(setErrorList(errList));
+    if (!newObj.receiverId || newObj.receiverId === 0) {
+      addToast('You must select a receiver', 'error');
+      return;
     }
+
 
     // newObj.start = new Date([newObj.date, newObj.time]).toISOString();
     delete newObj.date;
@@ -218,12 +195,12 @@ function SendRequest() {
         window.localStorage.removeItem('search');
         router.push('/user/dashboard');
       }
-    } catch (error: any) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || 'An error occurred', 'error');
       }
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
@@ -346,32 +323,7 @@ function SendRequest() {
             </button>
           </div>
         </div>
-        {/* <div className="row mb-3">
-          {(initializeSchedule.ClassTypeId || initializeSchedule.ClassTypeId === 0) && (
-            <div className="col-md-12">
-              <label htmlFor="classtype">Class Name</label>
-              <select className="form-control" name="classtype" id="classtype" defaultValue={initializeSchedule.ClassTypeId} onChange={inputChangeHandler}>
-                {[{ id: 0, name: 'Select a class' }, ...classtypeList].map((ct) => (
-                  <option value={ct.id} key={ct.id}>
-                    {ct.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          {(initializeSchedule.SubjectId || initializeSchedule.SubjectId === 0) && (
-            <div className="col-md-12">
-              <label htmlFor="classtype">Subject Name</label>
-              <select className="form-control" name="classtype" id="classtype" defaultValue={initializeSchedule.SubjectId} onChange={inputNumChangeHandler}>
-                {[{ id: 0, name: 'Select a subject' }, ...subjectList].map((sb) => (
-                  <option value={sb.id} key={sb.id}>
-                    {sb.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div> */}
+
         <div className="row mb-3">
           <div className="col-md-12">
             <label htmlFor="tutionplace">Tuition Style</label>
@@ -407,17 +359,8 @@ function SendRequest() {
             <textarea name="desc" id="desc" className="form-control" rows={2} defaultValue={initializeSchedule.desc} onChange={inputChangeHandler} />
           </div>
         </div>
-        {/* <div className="row mb-3 mx-0">
-          <div className="col-md-6">
-            <h3 htmlFor="rate">Hourly Rate {selectedSearchUser.ol_rate}</h3>
-          </div>
-        </div> */}
         <hr />
         <div className="row mb-3">
-          {/* <div className="col-md-12">
-            <h5>Estimated bill </h5>
-            <span>{initializeSchedule.hours * selectedSearchUser.rate} TK</span>
-          </div> */}
         </div>
         <div className="row mb-3 ">
           <div className="col-md-6">

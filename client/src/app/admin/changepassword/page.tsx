@@ -5,16 +5,18 @@ import { useDispatch } from 'react-redux';
 import ChangePass from '@/components/changepassword/ChangePass';
 import Loader from '@/components/elements/Loader';
 import MessageList from '@/components/elements/MessageList';
-import { toggleLoading, resetErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { toggleAuthUser } from '@/redux/reducers/userReducer';
 import { useAppSelector } from '@/redux/store';
 import { useRouter } from 'next/navigation';
+import { useToast } from '@/lib/ToastProvider';
 
 
 function index() {
   let isMounted = false;
   const dispatch = useDispatch();
   const router = useRouter();
+  const {addToast} = useToast();
 
   const isLoading = useAppSelector((state) => state.elements.isLoading);
 
@@ -28,7 +30,6 @@ function index() {
       } else {
         dispatch(toggleAuthUser(true));
       }
-      dispatch(resetErrorList());
       dispatch(toggleLoading(false));
     }
     isMounted = true;

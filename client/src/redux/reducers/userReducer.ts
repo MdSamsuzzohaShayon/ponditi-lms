@@ -1,14 +1,8 @@
-/* eslint-disable react/jsx-filename-extension */
-/* eslint-disable no-param-reassign */
-
 // React/next
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
 
-// Redux
-// import { fetchAllClassTypes } from './classtypeReducer';
-// import { fetchAllSubjects } from './subjectReducer';
-import { setErrorList } from './elementsSlice';
+
 
 // Config/utils
 import { userDashboardSidebarList, SEND_CODE, scheduledclassStatus, TS_SELECT } from '@/config/keys';
@@ -199,20 +193,9 @@ const fetchUser = async (userId: number, { dispatch, rejectWithValue }) => {
     //   await dispatch(fetchAllSubjects(null));
     // }
     return response.data;
-  } catch (error: any) {
-    // console.log(error.response.status);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    if (error?.response?.status === 401 || error?.response?.status === 405) {
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
-        window.localStorage.removeItem('user');
-        // Router.push('/admin');
-      } else if (error?.response?.status === 404) {
-        // Router.push('/admin');
-      }
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 };
 
@@ -223,20 +206,9 @@ export const requestHistorySeen = createAsyncThunk('user/historySeen', async (ar
   try {
     const response = await axios.put(`/user/notification/seen`);
     return response.data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     // console.log(error.response.status);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    if (error?.response?.status === 401 || error?.response?.status === 405) {
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
-        window.localStorage.removeItem('user');
-        // Router.push('/user'); // temp
-      } else if (error?.response?.status === 404) {
-        // Router.push('/user'); // temp
-      }
-    }
-    return rejectWithValue(error.response.data);
+    return rejectWithValue(error);
   }
 });
 
@@ -244,20 +216,9 @@ export const fetchAllUsersByAdmin = createAsyncThunk('user/allUsers', async (pro
   try {
     const response = await axios.get(`/user/all`);
     return response.data;
-  } catch (error: any) {
-    // console.log(error.response.status);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
-    if (error?.response?.status === 401 || error?.response?.status === 405) {
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
-        window.localStorage.removeItem('user');
-        // Router.push('/admin'); // temp
-      } else if (error?.response?.status === 404) {
-        // Router.push('/admin'); // temp
-      }
-    }
-    return rejectWithValue(error.response.data);
+  } catch (error: unknown) {
+    console.error(error);
+    return rejectWithValue(error);
   }
 });
 

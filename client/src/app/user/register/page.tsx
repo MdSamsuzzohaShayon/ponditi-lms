@@ -2,8 +2,9 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useAppDispatch, useAppSelector } from '@/redux/store';
-import { resetErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { fetchAllClassTypes } from '@/redux/reducers/classtypeReducer';
 import { fetchAllSubjects } from '@/redux/reducers/subjectReducer';
 import { fetchAllTuitionms } from '@/redux/reducers/tuitionmReducer';
@@ -11,7 +12,10 @@ import { resetSendOTP, resetVerifyCode, resetRegisterableUser } from '@/redux/re
 import SendCode from '@/components/register/SendCode';
 import VerifyCode from '@/components/register/VerifyCode';
 import MessageList from '@/components/elements/MessageList';
-import styles from '@/styles/Register.module.scss';
+import Loader from '@/components/elements/Loader';
+import DotsGrid from '@/components/svg/DotsGrid';
+import CircleRing from '@/components/svg/CircleRing';
+import styles from '@/styles/Auth.module.scss';
 import Image from 'next/image';
 
 function RegisterPage() {
@@ -20,13 +24,14 @@ function RegisterPage() {
 
   const userSendVerifyStep = useAppSelector((state) => state.user.userSendVerifyStep);
   const authUserInfo = useAppSelector((state) => state.user.authUserInfo);
+  const isLoading = useAppSelector((state) => state.elements.isLoading);
 
   const renderForm = () => {
     switch (userSendVerifyStep) {
       case 'VERIFY_CODE':
         return <VerifyCode />;
       default:
-        return <SendCode />;
+        return <SendCode styles={styles} />;
     }
   };
 
@@ -34,18 +39,14 @@ function RegisterPage() {
     dispatch(resetSendOTP());
     dispatch(resetVerifyCode());
     dispatch(resetRegisterableUser());
-    dispatch(resetErrorList());
     dispatch(toggleLoading(false));
 
     Promise.all([
       dispatch(fetchAllClassTypes(null)),
       dispatch(fetchAllSubjects(null)),
-      dispatch(fetchAllTuitionms(null))
+      dispatch(fetchAllTuitionms(null)),
     ]);
 
-    return () => {
-      dispatch(resetErrorList());
-    };
   }, [dispatch]);
 
   useEffect(() => {
@@ -54,13 +55,23 @@ function RegisterPage() {
     }
   }, [authUserInfo, router]);
 
+  if (isLoading) {
+    return <Loader />;
+  }
+
   return (
     <main>
       <section className={`py-5 ${styles.hero}`}>
-        {/* Decorative blobs - EXACT same as MainPage */}
-        <span className={styles.blob1} aria-hidden="true" />
-        <span className={styles.blob2} aria-hidden="true" />
-        <span className={styles.gridOverlay} aria-hidden="true" />
+        {/* Ambient orbs — matching admin login / user login / landing */}
+        <span className={styles.ambientOrb1} aria-hidden="true" />
+        <span className={styles.ambientOrb2} aria-hidden="true" />
+        {/* Floating SVG accents — reused primitives */}
+        <div className={`${styles.deco} ${styles.decoDots}`} aria-hidden="true">
+          <DotsGrid color="#4A3D8F" cols={5} rows={5} />
+        </div>
+        <div className={`${styles.deco} ${styles.decoRing}`} aria-hidden="true">
+          <CircleRing size={80} color="#3EC878" strokeWidth={2} />
+        </div>
 
         <div className="container position-relative">
           <div className="row align-items-center g-5 min-vh-100">
@@ -80,13 +91,30 @@ function RegisterPage() {
                 Get verified in minutes and start learning today.
               </p>
 
-              {/* Form Card - EXACT same card style as MainPage */}
+              {/* Form Card — same structural shell as Admin / User login */}
               <div className={`${styles.formCard} shadow-lg`}>
+                <div className={styles.cardHeader}>
+                  <div className={styles.cardIcon}>📝</div>
+                  <h2 className={styles.cardTitle}>Create Account</h2>
+                </div>
+
                 <MessageList />
                 {renderForm()}
+
+                {/* Footer links — same bullet-separator pattern as Admin/Login */}
+                <div className={styles.adminLinks}>
+                  <span className={styles.footerText}>Already have an account?</span>
+                  <Link href="/user/login" className={styles.adminLink}>
+                    Sign In
+                  </Link>
+                  <span className={styles.separator}>•</span>
+                  <Link href="/" className={styles.adminLink}>
+                    Back to Main Site
+                  </Link>
+                </div>
               </div>
 
-              {/* Trust badges - EXACT same as MainPage */}
+              {/* Trust badges — same wrapper, same 3-count */}
               <div className={`d-flex gap-3 mt-4 flex-wrap ${styles.trustRow}`}>
                 <span className={styles.trustBadge}>✅ 1000+ Happy Students</span>
                 <span className={styles.trustBadge}>⭐ Verified Tutors</span>
@@ -104,12 +132,18 @@ function RegisterPage() {
                   alt="Registration illustration"
                   className={styles.illustration}
                 />
-                {/* Floating stats - EXACT same style as MainPage */}
+                {/* Floating stats — 4-card rule from the system */}
                 <div className={`${styles.floatCard} ${styles.floatCard1}`}>
                   <span>📱</span> 2-Step Verification
                 </div>
                 <div className={`${styles.floatCard} ${styles.floatCard2}`}>
                   <span>🔐</span> 100% Secure
+                </div>
+                <div className={`${styles.floatCard} ${styles.floatCard3}`}>
+                  <span>🎓</span> 1000+ Enrolled
+                </div>
+                <div className={`${styles.floatCard} ${styles.floatCard4}`}>
+                  <span>⚡</span> 2-Min Setup
                 </div>
               </div>
             </div>

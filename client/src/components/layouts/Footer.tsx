@@ -1,12 +1,8 @@
-'use client'
-
-
 import s from "@/styles/footer.module.scss";
-import { useAppSelector } from '@/redux/store';
 import BrandLogo from '../icons/BrandLogo';
 
 function Footer() {
-  const socialItems = useAppSelector((state) => state.elements.socialItems);
+
   return (
     <footer className={s.footer}>
     <div className="container-xl px-4 px-lg-5">
@@ -54,7 +50,7 @@ function Footer() {
           <p className={s.footerText}>Get the latest updates on new courses and special offers</p>
           <div className={s.newsletterForm}>
             <input type="email" placeholder="Your email address" className={s.newsletterInput} />
-            <button className={s.newsletterButton}>Subscribe</button>
+            <button className="btn btn--success">Subscribe</button>
           </div>
         </div>
       </div>

@@ -1,7 +1,4 @@
-/* eslint-disable consistent-return */
-/* eslint-disable no-param-reassign */
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { setErrorList } from './elementsSlice';
 import axios from '../../config/axios';
 import { ClassTypeInterface } from '../../types/redux/SubjectClassTuitionmInterface';
 
@@ -23,9 +20,6 @@ const fetchClasstypes = async (args: null, { dispatch, rejectWithValue }) => {
     return response.data;
   } catch (error: any) {
     console.log(error);
-    if (error?.response?.data?.msg) {
-      dispatch(setErrorList([error?.response?.data?.msg]));
-    }
     return rejectWithValue(error.response.data);
   }
 };
@@ -75,13 +69,6 @@ export const classtypeSlice = createSlice({
         state.constClasstypeList = action.payload.classTypes;
       }
     });
-    // builder.addCase(fetchAllClassTypesSearch.fulfilled, (state, action) => {
-    //   if (action.payload.classTypes.length > 0) {
-    //     const defaultClass = { id: 0, name: 'Any Class' };
-    //     state.classtypeList = [defaultClass, ...action.payload.classTypes];
-    //     state.constClasstypeList = action.payload.classTypes;
-    //   }
-    // });
   },
 });
 
