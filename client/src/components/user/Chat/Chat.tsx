@@ -7,7 +7,6 @@ import Link from 'next/link';
 // Redux
 import { useAppSelector, useAppDispatch } from '@/redux/store';
 import { setANewMessage } from '@/redux/reducers/messageReducer';
-import { setErrorList } from '@/redux/reducers/elementsSlice';
 
 // Socket
 import { useSocket } from '@/lib/ThemeProvider';
@@ -19,6 +18,7 @@ import { UserRoleEnum } from '@/types/enums';
 
 // Config/utils
 import { isoToDateTime } from '@/utils/timeFunction';
+import { useToast } from '@/lib/ToastProvider';
 
 // React Chat Component
 function Chat({ receiverId, authUserInfo }: ChatPropsInterface) {
@@ -28,6 +28,7 @@ function Chat({ receiverId, authUserInfo }: ChatPropsInterface) {
 
   // Dispatch
   const dispatch = useAppDispatch();
+  const {addToast} = useToast();
 
   // Use socket from context
   const socket = useSocket(); // useContext
@@ -44,7 +45,8 @@ function Chat({ receiverId, authUserInfo }: ChatPropsInterface) {
       lastMessageEl.current.scrollIntoView();
     }
     if (data && data.message && data.message.length > 250) {
-      return dispatch(setErrorList(['Message is too long']));
+      addToast('Message is too long', 'error');
+      return;
     }
     if (data && data.message !== '') {
       const newDataObj: DataInterface = { ...data, receiverId, senderId: authUserInfo?.id };
@@ -111,10 +113,10 @@ function Chat({ receiverId, authUserInfo }: ChatPropsInterface) {
   // input change
   const inputMessageChangeHandler = (imce: React.ChangeEvent<HTMLInputElement>) => {
     if (imce.target.value.toString().length > 250) {
-      dispatch(setErrorList(['Message is too long']));
-    } else {
-      setData({ message: imce.target.value });
+      addToast('Message is too long', 'error');
+      return;
     }
+    setData({ message: imce.target.value });
   };
 
   // Message align and make message set

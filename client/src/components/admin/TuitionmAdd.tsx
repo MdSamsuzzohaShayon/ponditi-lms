@@ -10,7 +10,7 @@ import { TError, ITuitionm } from '@/types';
 
 
 interface ITuitionmAddProps {
-  togglePartHandler: () => void;
+  togglePartHandler: (e: React.SyntheticEvent) => void;
   tuitionmList: ITuitionm[];
 }
 function TuitionmAdd({ togglePartHandler, tuitionmList }: ITuitionmAddProps) {

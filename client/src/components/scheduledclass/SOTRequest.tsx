@@ -1,16 +1,19 @@
 import { useSelector, useDispatch } from 'react-redux';
 import ScheduledClassList from './ScheduledClassList';
-import { toggleLoading, setErrorList } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { setRequestedSCOU, setAcceptedSCOU, setRejectedSCOU } from '@/redux/reducers/scheduledclassReducer';
 import { resetAuthUserInfo } from '@/redux/reducers/userReducer';
 import axios from '@/config/axios';
 import { useAppSelector } from '@/redux/store';
 import { useRouter } from 'next/navigation';
+import { TError } from '@/types/elements';
+import { useToast } from '@/lib/ToastProvider';
 
 // SOR = student or teacher
 function SOTRequest() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   /**
    * @select from redux store
@@ -26,8 +29,7 @@ function SOTRequest() {
   const acceptRequestHandler = async (are, scheduledclassId) => {
     are.preventDefault();
     try {
-      // @ts-ignore
-      dispatch(toggleLoading());
+      dispatch(toggleLoading(true));
       // check recever id and current user id
       const response = await axios.put(`/scheduledclass/accept/${scheduledclassId}`);
       if (response.status === 200 || response.status === 202) {
@@ -37,22 +39,18 @@ function SOTRequest() {
         dispatch(setAcceptedSCOU([...acceptedSCOU, newAcceptedSCOU]));
         dispatch(setRequestedSCOU(newRequestedSCOU));
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred", 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         dispatch(resetAuthUserInfo());
         router.push('/user/login');
       }
     } finally {
-      // @ts-ignore
-      dispatch(toggleLoading());
+      dispatch(toggleLoading(false));
     }
   };
 
@@ -60,8 +58,7 @@ function SOTRequest() {
   const rejectRequestHandler = async (are, scheduledclassId) => {
     are.preventDefault();
     try {
-      // @ts-ignore
-      dispatch(toggleLoading());
+      dispatch(toggleLoading(true));
       // check recever id and current user id
       const response = await axios.put(`/scheduledclass/reject/${scheduledclassId}`);
       if (response.status === 200 || response.status === 202) {
@@ -70,16 +67,11 @@ function SOTRequest() {
         dispatch(setRejectedSCOU([...rejectedSCOU, newRejectedSCOU]));
         dispatch(setRequestedSCOU(newRequestedSCOU));
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
-      }
+    } catch (error: unknown) {
+      console.error(error);
+      addToast((error as TError)?.response?.data?.msg || "An error occurred", 'error');
     } finally {
-      // @ts-ignore
-      dispatch(toggleLoading());
+      dispatch(toggleLoading(false));
     }
   };
 
@@ -87,7 +79,7 @@ function SOTRequest() {
     <div className="SOTRequest">
       <h1>Requested Scheduled Class List</h1>
       {requestedSCOU.length > 0 ? (
-        <ScheduledClassList scheduledClassList={requestedSCOU} acceptRequestHandler={acceptRequestHandler} rejectRequestHandler={rejectRequestHandler} finishClassHandler={()=>{}} />
+        <ScheduledClassList scheduledClassList={requestedSCOU} acceptRequestHandler={acceptRequestHandler} rejectRequestHandler={rejectRequestHandler} finishClassHandler={() => { }} />
       ) : (
         <div className="alert alert-danger">No request found</div>
       )}

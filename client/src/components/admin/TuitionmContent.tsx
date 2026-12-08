@@ -5,15 +5,18 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from '@/config/axios';
 import MessageList from '../elements/MessageList';
 import Loader from '../elements/Loader';
-import { setErrorList, toggleLoading } from '@/redux/reducers/elementsSlice';
+import { toggleLoading } from '@/redux/reducers/elementsSlice';
 import { setTuitionmList, setAddTuitionm } from '@/redux/reducers/tuitionmReducer';
 import TuitionmAdd from './TuitionmAdd';
 import List from './List';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/redux/store';
+import { useToast } from '@/lib/ToastProvider';
+import { TError } from '@/types';
 
 function TuitionmContent() {
   const dispatch = useDispatch();
+  const {addToast} = useToast();
   const router = useRouter();
 
   const [addContent, setAddContent] = useState(false);
@@ -30,20 +33,19 @@ function TuitionmContent() {
         const newTuitionmList = tuitionmList.filter((ctl) => ctl.id !== tuitionmId);
         dispatch(setTuitionmList(newTuitionmList));
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-      // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred", 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
+
     } finally {
-      // console.log('finally');
+
       dispatch(toggleLoading(false));
     }
   };

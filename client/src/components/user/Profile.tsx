@@ -5,6 +5,7 @@ import { toggleAuthUser } from '@/redux/reducers/userReducer';
 import Detail from './Detail';
 import { useAppSelector } from '@/redux/store';
 import { useRouter } from 'next/navigation';
+import styles from '@/styles/Profile.module.scss';
 
 // inspire -  https://dribbble.com/shots/4986374-Job-dashboard-profile/attachments/1115022?mode=media
 
@@ -31,27 +32,7 @@ function Profile() {
     isMounted = true;
   }, []);
 
-  /*
-  const fetchSingleUser = async (userId) => {
-    try {
-      dispatch(toggleLoading(true));
-      // console.log('try');
-      const response = await axios.get(`/user/single/${userId}`);
-      if (response.status === 200) {
-        // console.log(response);
-        // const newUser = Object.assign(currentUser, response.data.user);
-        dispatch(setCurrentUser({ ...response.data.user }));
-      }
-    } catch (error) {
-      console.log(error);
-      if (error?.response?.data?.msg) {
-        dispatch(setErrorList([error.response.data.msg]));
-      }
-    } finally {
-      dispatch(toggleLoading(false));
-    }
-  };
-  */
+
 
   useEffect(() => {
     if (authUserInfo.id) {
@@ -65,7 +46,7 @@ function Profile() {
     <div className="Profile m-4">
       {/* general detail  */}
       {/* userDetail, update, search, userId */}
-      <Detail userDetail={currentUser} update search={false} userId={authUserInfo.id || null} />
+      <Detail styles={styles} userDetail={currentUser} update search={false} userId={authUserInfo.id || null} />
       {/* updateable detail  */}
       
     </div>

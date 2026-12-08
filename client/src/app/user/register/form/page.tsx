@@ -61,7 +61,7 @@ function RegistrationIndex() {
     if (validationPassed === false) return null;
 
     // if (selectedClasstypeList.length === 0 || selectedSubjectList.length === 0) {
-    //   return dispatch(setErrorList(['Please select a preffered class and a preffered subject']));
+    //   return dispatch(Learnova(['Please select a preffered class and a preffered subject']));
     // }
     const userObj = { ...registerableUser };
     if (selectedTuitionmList.length === 0) {

@@ -1,21 +1,22 @@
-/* eslint-disable jsx-a11y/anchor-is-valid */
-/* eslint-disable no-param-reassign */
 import React from 'react';
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import axios from '../../config/axios';
 import MessageList from '../elements/MessageList';
 import Loader from '../elements/Loader';
-import { setErrorList, toggleLoading } from '../../redux/reducers/elementsSlice';
-import { setClasstypeList, setAddClassType } from '../../redux/reducers/classtypeReducer';
+import { toggleLoading } from '../../redux/reducers/elementsSlice';
+import { setClasstypeList } from '../../redux/reducers/classtypeReducer';
 import ClassTypeAdd from './ClassTypeAdd';
 import List from './List';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/redux/store';
+import { TError } from '@/types/elements';
+import { useToast } from '@/lib/ToastProvider';
 
 function ClassTypeContent() {
   const dispatch = useDispatch();
   const router = useRouter();
+  const { addToast } = useToast();
 
   const [addContent, setAddContent] = useState(false);
 
@@ -31,20 +32,16 @@ function ClassTypeContent() {
         const newClassTypeList = classtypeList.filter((ctl) => ctl.id !== classTypeId);
         dispatch(setClasstypeList(newClassTypeList));
       }
-    } catch (error) {
-      console.log(error);
-      // @ts-ignore
-      if (error?.response?.data?.msg) {
-        // @ts-ignore
-        dispatch(setErrorList([error.response.data.msg]));
+    } catch (error: unknown) {
+      console.error(error);
+      if ((error as TError)?.response?.data?.msg) {
+        addToast((error as TError)?.response?.data?.msg || "An error occurred", 'error');
       }
-      // @ts-ignore
-      if (error?.response?.status === 401 || error?.response?.status === 405) {
+      if ((error as TError)?.response?.status === 401 || (error as TError)?.response?.status === 405) {
         window.localStorage.removeItem('user');
         router.push('/admin/login');
       }
     } finally {
-      // console.log('finally');
       dispatch(toggleLoading(false));
     }
   };

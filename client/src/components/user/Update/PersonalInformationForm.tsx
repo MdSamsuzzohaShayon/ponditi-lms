@@ -17,11 +17,11 @@ import { GOOGLE_PLACE_API_KEY, libraries } from '../../../config/keys';
 
 // Redux
 import { setUpdateUser } from '../../../redux/reducers/userReducer';
-import { setErrorList, toggleLoading } from '../../../redux/reducers/elementsSlice';
 import { useAppSelector, useAppDispatch } from '../../../redux/store';
 
 // Static Data
 import districtList from '../../../data/districtList.json';
+import { useToast } from '@/lib/ToastProvider';
 
 const DISTRICT = 'DISTRICT';
 const PRESENTADDRESS = 'PRESENTADDRESS';
@@ -29,6 +29,7 @@ const PRESENTADDRESS = 'PRESENTADDRESS';
 // @ts-ignore
 function PersonalInformationForm({ nidInputEl, inputChangeHandler }) {
   const dispatch = useAppDispatch();
+  const { addToast } = useToast();
   const currentUser = useAppSelector((state) => state.user.currentUser);
 
   /**
@@ -95,12 +96,12 @@ function PersonalInformationForm({ nidInputEl, inputChangeHandler }) {
       if (fileExist.size / 8000 > 8000) {
         // fileInputElement.current.value = 0;
         fice.target.value = '';
-        dispatch(setErrorList(['You must upload a file with less than 8 mega byte in size']));
+        addToast('You must upload a file with less than 8 mega byte in size', 'error');
       }
 
       if (fileExist.type !== 'image/jpeg' && fileExist.type !== 'image/png' && fileExist.type !== 'image/jpg' && fileExist.type !== 'image/gif') {
         fice.target.value = '';
-        dispatch(setErrorList(['Invalid file type, please use jpg or png file type']));
+        addToast('Invalid file type, please use jpg or png file type', 'error');
       }
     }
   };

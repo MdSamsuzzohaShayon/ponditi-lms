@@ -55,7 +55,6 @@ function VerifyCode() {
     e.preventDefault();
 
     if (!verifyCode.phone || otpValues.join('').length !== 6) {
-      // dispatch(setErrorList(['Please enter the complete 6-digit code']));
       addToast('Please enter the complete 6-digit code', 'error');
       return;
     }

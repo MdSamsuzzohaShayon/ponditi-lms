@@ -4,13 +4,15 @@
 //  HERO CONTENT COMPONENT
 // ─────────────────────────────────────────────
 
-import { ETuitionStyle, IClassType, IFilterOption, ISubject, ITuitionm} from "@/types";
+import { ETuitionStyle, IClassType, IFilterOption, ISubject, ITuitionm, TError} from "@/types";
 import React, { memo, useCallback, useState } from "react";
 import FilterSelect from "./FilterSelect";
 import SearchIcon from "../icons/SearchIcon";
 import LocationAutocomplete from "../ui/LocationAutocomplete";
-import { useAppSelector } from "@/redux/store";
+import { useAppDispatch, useAppSelector } from "@/redux/store";
 import axios from "@/config/axios";
+import { setRPCurrentPage, setRPStart, setRPTotalPage, setSearchAllUserList, setSearchUserList } from "@/redux/reducers/searchReducer";
+import { useToast } from "@/lib/ToastProvider";
 
 /**
  * Previous code
@@ -30,8 +32,11 @@ const tuitionStyleOptions = [{id: ETuitionStyle.ANY, name:  ETuitionStyle.ANY}
 
 const HeroContent = ({ classTypes, subjects, tuitionms, s }: HeroContentProps) => {
 
+    const dispatch = useAppDispatch();
+    const {addToast} = useToast(); 
+
     const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-    const searchParams = useAppSelector((state) => state.search.searchParams);
+    const {searchParams, rpStart, rpTotal} = useAppSelector((state) => ({rpStart: state.search.rpStart, rpTotal: state.search.rpTotal, searchParams: state.search.searchParams}));
 
 
     const handleLocationChange = useCallback((location: string | null) => {
@@ -48,27 +53,27 @@ const HeroContent = ({ classTypes, subjects, tuitionms, s }: HeroContentProps) =
             params: searchParams,
           });
           if (response.status === 200) {
-            // dispatch(setSearchAllUserList(response.data.teachers));
-            // // rpStart: 0, // rp = result pagination
-            // dispatch(setRPStart(0));
-            // // rpCurrentPage: 1,
-            // dispatch(setRPCurrentPage(1));
-            // // searchUserList: [],
-            // const displayableItems = response.data.teachers.slice(rpStart, rpTotal);
-            // dispatch(setSearchUserList(displayableItems));
-            // // rpTotalPage: 1,
-            // dispatch(setRPTotalPage(Math.ceil(response.data.teachers.length / rpTotal)));
+            dispatch(setSearchAllUserList(response.data.teachers));
+            // rpStart: 0, // rp = result pagination
+            dispatch(setRPStart(0));
+            // rpCurrentPage: 1,
+            dispatch(setRPCurrentPage(1));
+            // searchUserList: [],
+            const displayableItems = response.data.teachers.slice(rpStart, rpTotal);
+            dispatch(setSearchUserList(displayableItems));
+            // rpTotalPage: 1,
+            dispatch(setRPTotalPage(Math.ceil(response.data.teachers.length / rpTotal)));
           } else if (response.status === 204) {
             window.localStorage.removeItem('search');
-            // dispatch(setErrorList(['No teacher found']));
-            // dispatch(resetSearchUserList());
+            addToast("No teachers found for the given search criteria.", 'info');
           }
         } catch (error) {
-          console.log(error);
-        //   window.localStorage.removeItem('search');
-        //   if (error?.response?.data?.msg) {
-        //     dispatch(setErrorList([error.response.data.msg]));
-        //   }
+          console.error(error);
+          window.localStorage.removeItem('search');
+         
+          if ((error as TError)?.response?.data?.msg) {
+            addToast((error as TError)?.response?.data?.msg || "An error occurred", 'error' );
+          }
         }
       };
 
@@ -117,7 +122,7 @@ const HeroContent = ({ classTypes, subjects, tuitionms, s }: HeroContentProps) =
                     <FilterSelect s={s} key="medium" label="Medium" icon={null} options={(tuitionms || []).map((t) => ({id: t.id, name: t.name}))} />
                     <FilterSelect s={s} key="class" label="Class" icon={null} options={(classTypes || []).map(ct => ({id: ct.id, name: ct.name}))} />
                     <FilterSelect s={s} key="subject" label="Subject" icon={null} options={(subjects || []).map((s) => ({id: s.id, name: s.name}))} />
-                    <button className="btn btn--success">
+                    <button className="btn btn--success" onClick={searchTeacherHandler}>
                         <SearchIcon />
                         Search
                     </button>
